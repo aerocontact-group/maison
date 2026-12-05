@@ -259,14 +259,13 @@
   .pp-intro{color:var(--doux);font-size:14.5px;margin:-8px 0 14px}
   .pp-mois{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
   .pp-mois button{border:1px solid var(--trait);background:#fff;border-radius:999px;padding:6px 13px;font:inherit;font-size:13.5px;font-weight:600;color:var(--doux);cursor:pointer}
-  .pp-mois button.actif{background:var(--encre);border-color:var(--encre);color:#fff}
+  .pp-mois button.actif{background:var(--vert);border-color:var(--vert);color:#fff}
   .pp-annees{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
   .pp-annees button{border:0;background:#eef0f5;border-radius:8px;padding:6px 12px;font:inherit;font-size:13.5px;font-weight:700;color:var(--doux);cursor:pointer}
-  .pp-annees button.actif{background:#dfe9ff;color:#2453c7}
-  .pp-annees button.cemois.actif,.pp-mois button.cemois.actif{background:var(--vert);border-color:var(--vert);color:#fff}
+  .pp-annees button.actif{background:var(--vert);color:#fff}
   .pp-ligne.agg{cursor:default}
   .pp-ligne.agg .coche{background:#eef0f5;border-color:#eef0f5;color:var(--doux);font-size:12px;font-weight:700}
-  tr.choisi td{background:#f4f7ff}
+  tr.choisi td{background:var(--vert-pale)}
   tr.pp-total td{border-top:2px solid var(--trait);background:#fafbfc}
   .pp-tete{display:flex;align-items:center;gap:12px;margin-bottom:10px}
   .pp-tete .rondp{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
@@ -645,7 +644,8 @@ RENDUS.partage = function(){
     var lm=L.filter(function(x){return dansSel(x.mois) && x.qui===qui;}), b=bilanPartage(lm);
     var nbM={}; lm.forEach(function(x){ nbM[x.mois]=1; }); nbM=Object.keys(nbM).length;
     var c='<div class="carte"><div class="pp-tete"><span class="rondp" style="background:'+COULEUR_PERSONNE[qui]+'">'+qui[0]+'</span><div><b>'+qui+'</b><small>'+eur(b.total)+(agg?' prévus '+libSel+' ('+nbM+' mois)':' à verser '+libSel)+'</small></div>'+
-      '<div class="pp-reste">'+(b.reste<=0.5?'<strong class="ok">Tout est versé ✓</strong>':'reste à verser<strong>'+eur(b.reste)+'</strong>')+'</div></div>'+
+      (agg?'<div class="pp-reste">versé<strong>'+eur(b.fait)+'</strong>'+(b.reste>0.5?'<small style="color:#a5561c">reste '+eur(b.reste)+' à verser</small>':'<small class="ok" style="color:var(--vert)">tout est versé ✓</small>')+'</div></div>'
+        :'<div class="pp-reste">'+(b.reste<=0.5?'<strong class="ok">Tout est versé ✓</strong>':'reste à verser<strong>'+eur(b.reste)+'</strong>')+'</div></div>')+
       '<div class="pp-barre"><i style="width:'+(b.total?Math.round(b.fait/b.total*100):0)+'%"></i></div>';
     if(agg){
       if(!lm.length) c+='<div class="vide">Rien de prévu.</div>';
@@ -719,8 +719,11 @@ RENDUS.accueil = function(){
   var partInc=pDep?pInc/pDep:0;
   // « D'habitude » : moyenne des 12 mois complets précédents. Pour « ce mois-ci », on compare à la même date (du 1er au même jour).
   var mPrec=D.mois.filter(function(k){return k<finP.slice(0,7);}).slice(-12), jourFin=+finP.slice(8,10);
+  var opsPret=oP.filter(function(o){return o.c==='Prêt immobilier' && o.deb>0;}), pretPasse=opsPret.length>0;
   function habitude(champ){ if(!mPrec.length) return 0;
-    if(!P.jours) return somme(mPrec,function(k){ return somme(D.ops.filter(function(o){return o.mois===k && +o.d.slice(8,10)<=jourFin;}),function(o){return o[champ];}); })/mPrec.length;
+    // Le prêt part le 6, ou le samedi d'avant si le 6 tombe un dimanche ou un lundi (le CIC ne prélève pas ces jours-là).
+    // Pour comparer à date égale, on le compte dans « d'habitude » seulement s'il est déjà passé ce mois-ci, quel que soit son jour.
+    if(!P.jours) return somme(mPrec,function(k){ return somme(D.ops.filter(function(o){ var pret=o.c==='Prêt immobilier'; return o.mois===k && (pret ? pretPasse : +o.d.slice(8,10)<=jourFin); }),function(o){return o[champ];}); })/mPrec.length;
     return somme(mPrec,function(k){ return somme(D.ops.filter(function(o){return o.mois===k;}),function(o){return o[champ];}); })/mPrec.length*P.jours/30.44; }
   var habDep=habitude('deb'), habRev=habitude('cre');
   var moisDep=mPrec.length?somme(mPrec,function(k){return D.parMois[k].dep;})/mPrec.length:0;
@@ -738,7 +741,7 @@ RENDUS.accueil = function(){
     carte('j1',"aller('evolution',undefined,{zone:'zoneCompte'})",'Sur le compte', sc?'au '+dateFr(sc.date>finP?sc.date:finP):'solde inconnu',
       'L\'argent disponible sur le compte joint aujourd\'hui : <b>'+(surCompte==null?'—':eurSigne(Math.round(surCompte)))+'</b>'+(sc?' (solde donné par le CIC au '+dateFr(sc.date)+', plus les opérations connues depuis).':'.')+'<br>Soit <b>'+(moisDep?(surCompte/moisDep).toFixed(1).replace('.',','):'—')+' mois</b> de dépenses habituelles ('+eur(moisDep)+' par mois).<br><span style="color:var(--doux)">Vert : au moins un mois de dépenses d\'avance. Orange : environ un demi-mois. Rouge : moins, ou à découvert.</span>')+
     carte('j2',"aller('operations',{mois:'"+moisCourant+"'})",'Dépensé', 'd\'habitude '+eur(habDep)+' '+quand,
-      '<b>'+eur(pDep)+'</b> dépensés '+(aMois?'du 1<sup>er</sup> au '+jourFin+' '+MOIS_LONG[+finP.slice(5,7)-1]:'sur '+P.long)+'.<br>D\'habitude, à ce stade : <b>'+eur(habDep)+'</b> (moyenne des 12 derniers mois)'+(aMois?', sur un mois entier : '+eur(moisDep)+'.':'.')+'<br><span style="color:var(--doux)">En début de mois, le prêt et le relevé carte partent tôt : c\'est la comparaison « à la même date » qui compte. Vert : comme d\'habitude ou moins. Rouge : nettement plus.</span>')+
+      '<b>'+eur(pDep)+'</b> dépensés '+(aMois?'du 1<sup>er</sup> au '+jourFin+' '+MOIS_LONG[+finP.slice(5,7)-1]:'sur '+P.long)+'.<br>D\'habitude, à ce stade : <b>'+eur(habDep)+'</b> (moyenne des 12 derniers mois)'+(aMois?', sur un mois entier : '+eur(moisDep)+'.':'.')+''+(aMois?'<br>Le prêt est prélevé le 6, ou le samedi d\'avant quand le 6 tombe un dimanche ou un lundi (le CIC ne prélève pas ces jours-là). '+(pretPasse?'Ce mois-ci il est parti le '+dateFr(opsPret[0].d)+' : il est donc compté aussi dans « d\'habitude », pour comparer ce qui est comparable.':'Il n\'est pas encore passé ce mois-ci : il n\'est donc pas compté dans « d\'habitude » non plus.'):'')+'<br><span style="color:var(--doux)">Jours comptés : tous les jours du calendrier, week-ends compris. Vert : comme d\'habitude ou moins. Rouge : nettement plus.</span>')+
     carte('j3',"aller('operations',{periode:'12'})",'Rentré', 'd\'habitude '+eur(habRev)+' '+quand,
       '<b>'+eur(pRev)+'</b> rentrés '+(aMois?'du 1<sup>er</sup> au '+jourFin:'sur '+P.long)+'.<br>D\'habitude, à ce stade : <b>'+eur(habRev)+'</b>.<br>Différence avec les dépenses sur la même période : <b>'+eurSigne(Math.round(pRev-pDep))+'</b>.<br><span style="color:var(--doux)">Si les salaires ne sont pas encore arrivés, c\'est normal d\'être en dessous en début de mois.</span>')+
     carte('j4',"aller('charges')",'Charges incompressibles', 'des dépenses, '+(aMois?'ce mois-ci':P.long),
