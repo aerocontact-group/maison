@@ -30,21 +30,18 @@
   .puce{border:1px solid var(--trait);border-radius:12px;padding:7px 13px;font-size:14px;background:#fff;white-space:nowrap}
   .puce b{font-weight:700}
   header{position:relative;z-index:20;flex-wrap:nowrap}
-  .recherche.ouverte ~ .puces{display:none}
   .puces{overflow:hidden;flex-wrap:nowrap}
   .puces{margin-left:0}
   .rond{width:42px;height:42px;border-radius:50%;border:1px solid var(--trait);background:#f6f3ee;display:grid;place-items:center;cursor:pointer;color:var(--encre);flex:none;transition:background .15s,box-shadow .15s}
   .rond:hover{background:#efe9e1}
   .rond svg{width:19px;height:19px}
   /* Recherche dépliable */
-  .recherche{margin-left:auto;position:relative;display:flex;align-items:center}
-  .recherche .champ{display:flex;align-items:center;border:1px solid transparent;border-radius:999px;transition:width .25s ease,background .2s,border-color .2s,box-shadow .2s;width:42px;height:42px;overflow:hidden}
-  .recherche .champ .rond{border:0;background:transparent}
-  .recherche input{border:0;outline:0;background:transparent;width:0;padding:0;font-size:14.5px;transition:width .25s ease}
-  .recherche.ouverte .champ{width:400px;background:#fff;border-color:var(--trait);box-shadow:var(--ombre)}
-  .recherche.ouverte input{width:330px;padding-right:12px}
-  .recherche:not(.ouverte) .champ .rond{border:1px solid var(--trait);background:#f6f3ee}
-  .resultats{position:absolute;top:52px;right:0;width:560px;max-width:calc(100vw - 30px);max-height:72vh;overflow:auto;background:#fff;border:1px solid var(--trait);border-radius:18px;box-shadow:0 18px 50px rgba(31,42,68,.18);padding:8px;display:none}
+  .recherche{flex:1;max-width:620px;margin:0 auto;position:relative;display:flex;align-items:center}
+  .recherche .champ{display:flex;align-items:center;width:100%;height:44px;border:1px solid var(--trait);border-radius:999px;background:#fff;transition:border-color .2s,box-shadow .2s;padding-right:16px}
+  .recherche.ouverte .champ{border-color:#d9cfc2;box-shadow:0 0 0 4px rgba(232,116,43,.10),var(--ombre)}
+  .recherche .champ .rond{border:0;background:transparent;width:44px;height:42px}
+  .recherche input{border:0;outline:0;background:transparent;flex:1;min-width:0;font-size:14.5px}
+  .resultats{position:absolute;top:54px;left:50%;transform:translateX(-50%);width:min(860px,calc(100vw - 40px));max-height:72vh;overflow:auto;background:#fff;border:1px solid var(--trait);border-radius:18px;box-shadow:0 18px 50px rgba(31,42,68,.18);padding:8px;display:none}
   .recherche.ouverte .resultats.plein{display:block;animation:apparait .16s ease}
   .resultats h5{margin:10px 12px 4px;font-size:11.5px;letter-spacing:.12em;color:var(--pale);text-transform:uppercase;display:flex;justify-content:space-between;align-items:baseline}
   .resultats h5 a{letter-spacing:0;text-transform:none;font-size:12.5px;color:var(--bleu);cursor:pointer;font-weight:600}
@@ -52,8 +49,8 @@
   .resultats .r:hover,.resultats .r.sel{background:#f4f0ea}
   .resultats .r .ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;font-size:14px;background:#f1f1f1}
   .resultats .r .txt{flex:1;min-width:0}
-  .resultats .r .txt b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .resultats .r .txt small{color:var(--doux);font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .resultats .r .txt b{display:block;font-weight:600;white-space:normal}
+  .resultats .r .txt small{color:var(--doux);font-size:12.5px;display:block;white-space:normal}
   .resultats .r .val{font-weight:700;white-space:nowrap;font-size:14px}
   .resultats mark{background:#fde6c8;color:inherit;border-radius:3px;padding:0 1px}
   .resultats .aucun{padding:18px;text-align:center;color:var(--doux);font-size:14px}
@@ -66,7 +63,7 @@
   .menu-profil{position:absolute;top:56px;right:-4px;width:290px;background:#fff;border:1px solid var(--trait);border-radius:20px;box-shadow:0 18px 50px rgba(31,42,68,.18);padding:10px;display:none;transform-origin:top right}
   .menu-profil::before{content:"";position:absolute;top:-7px;right:18px;width:12px;height:12px;background:#fff;border-left:1px solid var(--trait);border-top:1px solid var(--trait);transform:rotate(45deg)}
   .profil.ouvert .menu-profil{display:block;animation:apparait .16s ease}
-  @keyframes apparait{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+  @keyframes apparait{from{opacity:0}to{opacity:1}}
   .menu-profil .qui{display:flex;gap:12px;align-items:center;padding:8px 8px 12px;border-bottom:1px solid var(--trait);margin-bottom:6px}
   .menu-profil .qui b{display:block;font-size:16px}
   .menu-profil .qui small{color:var(--doux);font-size:12.5px}
@@ -76,7 +73,7 @@
   .menu-profil a .ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:13px;flex:none}
   .menu-profil a.deco-lien{color:var(--rouge);border-top:1px solid var(--trait);border-radius:0 0 11px 11px;margin-top:6px;padding-top:12px}
   .menu-profil .pied{color:var(--pale);font-size:12px;padding:6px 10px 2px}
-  @media (max-width:800px){.recherche.ouverte .champ{width:calc(100vw - 120px)}.recherche.ouverte input{width:calc(100vw - 190px)}.puces{display:none}}
+  @media (max-width:800px){.puces{display:none}header h1{font-size:16px}}
   .corps{display:flex;flex:1;min-height:0}
   nav{width:270px;flex:none;border-right:1px solid var(--trait);padding:18px 14px;background:#fbf9f6;overflow:auto}
   nav h3{font-size:11.5px;letter-spacing:.12em;color:var(--pale);margin:18px 12px 8px;font-weight:700}
@@ -151,13 +148,16 @@
   /* Écran d'accueil public : grande photo, rien du tableau de bord derrière */
   #ecranPublic{display:none}
   body.connexion-plein .appli, body.connexion-plein .bulle{display:none}
-  body.connexion-plein #ecranPublic{display:flex;position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:space-between;gap:26px;padding:9vh 20px 8vh;background-color:#2b3a3f;background-size:cover;background-position:42% 50%}
+  body.connexion-plein #ecranPublic{display:flex;position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:flex-start;gap:18px;padding:6vh 20px 6vh;background-color:#2b3a3f;background-size:cover;background-position:42% 50%}
   #ecranPublic::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.30) 0%,rgba(0,0,0,.05) 40%,rgba(0,0,0,.25) 100%)}
   #ecranPublic > *{position:relative}
   #ecranPublic .titre-maison{color:#fff;font-size:clamp(30px,5vw,54px);font-weight:800;letter-spacing:-.01em;text-shadow:0 3px 18px rgba(0,0,0,.45);margin:0;text-align:center}
-  #ecranPublic .boite{background:rgba(255,255,255,.93);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.30);padding:34px 44px;text-align:center;max-width:420px}
-  #ecranPublic .boite h2{margin:0 0 4px}
-  #ecranPublic .boite p{color:var(--doux);font-size:14px;margin:14px 0 0}
+  /* Encadré en verre : sombre par défaut, clair avec ?verre=clair */
+  #ecranPublic .boite{background:rgba(18,24,36,.30);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(255,255,255,.22);border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.25);padding:28px 40px;text-align:center;max-width:420px;color:#fff}
+  #ecranPublic .boite h2{margin:0 0 4px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+  #ecranPublic .boite p{color:rgba(255,255,255,.88);font-size:14px;margin:14px 0 0;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+  #ecranPublic.verre-clair .boite{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.45)}
+  #ecranPublic .bouton-google{box-shadow:0 6px 18px rgba(0,0,0,.25)}
   .admin-badge{display:inline-block;background:#1f2a44;color:#fff;border-radius:8px;padding:2px 8px;font-size:12px;margin-left:8px;vertical-align:middle}
   .connexion .boite{background:#fff;border:1px solid var(--trait);border-radius:20px;box-shadow:var(--ombre);padding:40px 46px;text-align:center;max-width:440px}
   .connexion h2{margin:0 0 8px}
@@ -174,8 +174,7 @@
 <div class="appli">
   <header>
     <h1>Maison Fred &amp; Gwen</h1>
-    <span class="pastille">Finances</span>
-    <div class="recherche" id="recherche"><div class="champ"><button class="rond" id="btnCherche" title="Rechercher (touche /)" aria-label="Rechercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button><input id="champCherche" placeholder="Opération, commerçant, montant, mois…" autocomplete="off"></div><div class="resultats" id="resultats"></div></div>
+    <div class="recherche" id="recherche"><div class="champ"><button class="rond" id="btnCherche" title="Rechercher (touche /)" aria-label="Rechercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button><input id="champCherche" placeholder="Rechercher une opération, un commerçant, un montant, un mois…" autocomplete="off"></div><div class="resultats" id="resultats"></div></div>
     <div class="puces" id="puces"></div>
     <div class="profil" id="profil"></div>
   </header>
@@ -286,7 +285,7 @@ function preparer(brut){
   } else sc=null;
   var annees=[]; mois.forEach(function(k){var y=k.slice(0,4); if(annees.indexOf(y)<0)annees.push(y);});
   var categories=[]; ops.forEach(function(o){ if(categories.indexOf(o.c)<0)categories.push(o.c); }); categories.sort();
-  D = {ops:ops, cartes:cartes, mois:mois, parMois:parMois, annees:annees, categories:categories, lu:brut.lu, classeur:brut.classeur, demo:brut.demo, soldeCompte:sc, qui:brut.qui||null, admin:brut.admin||null};
+  D = {ops:ops, cartes:cartes, mois:mois, parMois:parMois, annees:annees, categories:categories, lu:brut.lu, classeur:brut.classeur, demo:brut.demo, soldeCompte:sc, majLe:brut.majLe||'', qui:brut.qui||null, admin:brut.admin||null};
 }
 
 function derniersMois(n){ return D.mois.slice(-n); }
@@ -403,7 +402,7 @@ function aller(id, filtre){ if(!D){ return; } if(id==='admin' && !D.admin) id='a
 
 function puces(){
   var nbM=D.mois.length;
-  el('puces').innerHTML='<span class="puce"><b>'+D.ops.length+'</b> opérations</span><span class="puce"><b>'+nbM+'</b> mois : '+nomMois(D.mois[0])+' → '+nomMois(D.mois[nbM-1])+'</span><span class="puce" title="Lecture du classeur historique_cic">↻ '+esc(D.lu)+'</span>'+(D.soldeCompte?'<span class="puce" title="Solde indiqué par le CIC dans le dernier export">Sur le compte : <b>'+eur(D.soldeCompte.montant)+'</b> au '+D.soldeCompte.date.split('-').reverse().join('/')+'</span>':'')+(D.demo?'<span class="puce" style="background:#fff4e5;border-color:#f4cfa9">Données de démonstration</span>':'');
+  el('puces').innerHTML='<span class="puce"><b>'+D.ops.length+'</b> opérations</span>'+(D.majLe?'<span class="puce" title="Dernière mise à jour du classeur avec un export du CIC">Mis à jour le '+esc(D.majLe)+'</span>':'')+(D.demo?'<span class="puce" style="background:#fff4e5;border-color:#f4cfa9">Données de démonstration</span>':'');
 }
 
 /* ====================== PAGES ====================== */
@@ -686,6 +685,7 @@ function ecranConnexion(message){
   ep.innerHTML='<h1 class="titre-maison">Maison Fred &amp; Gwen</h1><div class="boite"><h2>Accès réservé</h2>'+
     (c.clientId&&c.clientId!=='A_REMPLIR'?'<a class="bouton-google" href="'+esc(url)+'" target="_top"><span>G</span>Se connecter avec Google</a>':'<p><b>Connexion pas encore configurée.</b></p>')+
     '<p>'+(message?esc(message):'Réservé aux personnes autorisées.')+'</p></div>';
+  ep.classList.toggle('verre-clair', /[?&]verre=clair/.test(location.search));
   document.body.classList.add('connexion-plein');
 }
 function deconnecter(){ oublier(); ecranConnexion('Vous êtes déconnecté. Les chiffres gardés sur cet appareil ont été effacés.'); }
@@ -788,7 +788,8 @@ function fermerRecherche(){ var r=el('recherche'); if(!r) return; r.classList.re
 function installerRecherche(){
   var r=el('recherche'), c=el('champCherche');
   r.addEventListener('click',function(e){ e.stopPropagation(); fermerProfil(); });
-  el('btnCherche').onclick=function(){ if(r.classList.contains('ouverte') && !c.value) fermerRecherche(); else ouvrirRecherche(); };
+  el('btnCherche').onclick=function(){ ouvrirRecherche(); };
+  c.addEventListener('focus',function(){ r.classList.add('ouverte'); });
   var minuterie; c.oninput=function(){ clearTimeout(minuterie); minuterie=setTimeout(afficherRecherche,120); };
   c.onkeydown=function(e){
     var lignes=el('resultats').querySelectorAll('.r');
