@@ -3,6 +3,7 @@
 <head>
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai">
 <meta name="googlebot" content="noindex, nofollow">
+<link rel="preload" as="image" href="fond.jpg">
 <meta name="bingbot" content="noindex, nofollow">
 <link rel="icon" type="image/png" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f3e1/512.png">
 <link rel="apple-touch-icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f3e1/512.png">
@@ -172,6 +173,9 @@
   #ecranPublic .boite h2{margin:0 0 4px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.35)}
   #ecranPublic .boite p{color:rgba(255,255,255,.88);font-size:14px;margin:14px 0 0;text-shadow:0 1px 6px rgba(0,0,0,.4)}
   #ecranPublic.verre-clair .boite{background:rgba(255,255,255,.20)}
+  #ecranPublic .titre-maison,#ecranPublic .boite{transition:opacity .45s ease}
+  #ecranPublic.attente .titre-maison,#ecranPublic.attente .boite{opacity:0}
+  #ecranPublic .aide-compte{font-size:12.5px;opacity:.85;margin-top:6px}
   #ecranPublic .bouton-google{box-shadow:0 6px 18px rgba(0,0,0,.25)}
   .docs-barre{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
   .docs-barre .onglets button{white-space:nowrap}
@@ -909,7 +913,7 @@ function appareil(){ var u=navigator.userAgent||'', os=/iPhone/.test(u)?'iPhone'
   var nav=/Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'Navigateur'; return os+' · '+nav; }
 function oublier(){ stocker(CLE_JETON,null); stocker(CLE_SESSION,null); stocker(CLE_CACHE,null); }
 
-function ecranConnexion(message, proposerEffacer){
+function ecranConnexion(message, proposerEffacer, aideCompte){
   var c=window.CONFIG||{};
   var nonce=Math.random().toString(36).slice(2)+Date.now().toString(36); stocker(CLE_NONCE,nonce);
   var url='https://accounts.google.com/o/oauth2/v2/auth?'+[
@@ -917,10 +921,13 @@ function ecranConnexion(message, proposerEffacer){
     'response_type=id_token','scope='+encodeURIComponent('openid email profile'),'nonce='+nonce,'prompt=select_account'].join('&');
   D=null; fermerTiroir(); el('puces').innerHTML=''; el('nav').innerHTML=''; el('navTiroir').innerHTML=''; el('page').innerHTML=''; el('profil').innerHTML=''; fermerRecherche(); el('champCherche').value='';
   var ep=el('ecranPublic');
-  ep.style.backgroundImage='url("'+(c.fond||'https://aerocontact-group.github.io/maison/fond.jpg')+'")';
+  var fond=c.fond||'https://aerocontact-group.github.io/maison/fond.jpg';
+  ep.style.backgroundImage='url("'+fond+'")';
+  if(!ecranConnexion.fondPret){ ep.classList.add('attente'); var im=new Image(), pret=function(){ ecranConnexion.fondPret=true; ep.classList.remove('attente'); }; im.onload=pret; im.onerror=pret; setTimeout(pret,4000); im.src=fond; if(im.complete) pret(); }
   ep.innerHTML='<h1 class="titre-maison">Maison Gwen &amp; Fred</h1><div class="boite"><h2>Accès réservé</h2>'+
     (c.clientId&&c.clientId!=='A_REMPLIR'?'<a class="bouton-google" href="'+esc(url)+'" target="_top"><span>G</span>Se connecter avec Google</a>':'<p><b>Connexion pas encore configurée.</b></p>')+
     '<p>'+(message?esc(message):'Réservé aux personnes autorisées.')+'</p>'+
+    (aideCompte?'<p class="aide-compte">Si Google affiche une erreur en ajoutant un autre compte, revenez sur cette page et touchez à nouveau le bouton : le compte ajouté apparaîtra dans la liste.</p>':'')+
     (proposerEffacer && lire(CLE_CACHE)?'<p style="font-size:12.5px;margin-top:8px">Les chiffres restent gardés sur cet appareil pour un affichage immédiat. <a href="#" onclick="effacerAppareil();return false" style="color:#fff;text-decoration:underline">Les effacer aussi</a></p>':'')+'</div>';
   ep.classList.toggle('verre-clair', /[?&]verre=clair/.test(location.search));
   document.body.classList.add('connexion-plein');
@@ -1066,7 +1073,8 @@ function recu(brut){
 }
 function erreur(e){
   var m=String(e&&e.message||e);
-  if(/ACCES_REFUSE/.test(m)){ oublier(); ecranConnexion('Cette adresse n\'est pas autorisée, ou la connexion a expiré. Reconnectez-vous avec votre compte Gmail perso.'); return; }
+  if(/ACCES_REFUSE/.test(m)){ var refuse=emailJeton(lire(CLE_JETON)||''); oublier();
+    ecranConnexion((refuse?'L\'adresse '+refuse+' n\'est pas autorisée.':'La connexion a expiré, ou cette adresse n\'est pas autorisée.')+' Reconnectez-vous avec votre compte Gmail perso.', false, true); return; }
   if(D){ var a=el('actu'); if(a){ a.textContent='⚠ Actualisation impossible : chiffres de la dernière visite'; a.title=m; } return; }
   el('page').innerHTML='<div class="chargement"><div style="text-align:center;max-width:520px"><b>Impossible de lire le classeur.</b><br><span style="font-size:14px">'+esc(m)+'</span></div></div>';
 }
