@@ -205,12 +205,59 @@
   .deco{border:1px solid var(--trait);background:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
   @media (max-width:1100px){.g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}}
   @media (max-width:800px){nav{display:none}.g2{grid-template-columns:1fr}main{padding:18px}.appli{margin:0;border-radius:0}.ligne-cat{grid-template-columns:130px 1fr 90px}}
+  /* Titre cliquable, burger et menu latéral (mobile) */
+  .titre-site{cursor:pointer;white-space:nowrap}
+  .titre-site:hover{opacity:.75}
+  .burger{display:none}
+  .voile-tiroir{position:fixed;inset:0;background:rgba(20,26,38,.45);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);z-index:300;opacity:0;pointer-events:none;transition:opacity .25s ease}
+  .tiroir{position:fixed;top:0;bottom:0;left:0;width:84vw;max-width:460px;background:#fbf9f6;z-index:301;transform:translateX(-102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:12px 0 40px rgba(20,26,38,.22);padding-bottom:env(safe-area-inset-bottom)}
+  .tiroir nav{display:block!important;width:auto;border:0;flex:1;overflow:auto;padding:6px 12px 18px;background:transparent}
+  .tiroir nav a{padding:11px 12px;font-size:16px}
+  .tiroir-tete{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(16px,env(safe-area-inset-top)) 16px 12px 22px;border-bottom:1px solid var(--trait)}
+  .tiroir-tete b{font-size:18px}
+  .tiroir-pied{border-top:1px solid var(--trait);padding:12px 22px 16px;color:var(--doux);font-size:13px;line-height:1.6}
+  body.tiroir-ouvert{overflow:hidden}
+  body.tiroir-ouvert .voile-tiroir{opacity:1;pointer-events:auto}
+  body.tiroir-ouvert .tiroir{transform:none}
+  @media (max-width:800px){
+    .burger{display:grid}
+    header{gap:10px;padding:10px 12px}
+    header h1.titre-site{display:none}
+    .recherche .champ{height:42px}
+    .recherche input{font-size:16px}
+    .resultats{left:auto;right:-54px;transform:none;width:calc(100vw - 24px);top:52px}
+    main{padding:16px 14px 40px}
+    h2{font-size:24px}
+    .g4,.g5{gap:10px}
+    .carte.compteur{padding:12px 8px}
+    .compteur .titre{font-size:14.5px}
+    .compteur .bref{font-size:12.5px}
+    .entete-graphe .onglets{margin-left:0}
+    .onglets{overflow-x:auto;max-width:100%}
+    .onglets button{white-space:nowrap}
+    .carte{padding:14px}
+    .filtres input,.filtres select{flex:1 1 140px;min-width:0}
+    table{font-size:13px}
+    .menu-profil{right:-6px;width:min(290px,calc(100vw - 24px))}
+    .defile{max-height:none;overflow:visible}
+    .carte:has(> table){overflow-x:auto;-webkit-overflow-scrolling:touch}
+    #t tr:first-child{display:none}
+    #t tr{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:11px 2px;border-bottom:1px solid var(--trait)}
+    #t td{display:block;padding:0;border:0}
+    #t td:nth-child(1){grid-column:1;grid-row:1;color:var(--doux);font-size:12.5px}
+    #t td:nth-child(5){grid-column:2;grid-row:1;font-size:14.5px}
+    #t td:nth-child(2){grid-column:1/3;font-size:14px}
+    #t td:nth-child(3){grid-column:1/3;color:var(--doux);font-size:12.5px}
+    #t td:nth-child(4){grid-column:1/3}
+    #t td.vide{grid-column:1/3}
+  }
 </style>
 </head>
 <body>
 <div class="appli">
   <header>
-    <h1>Maison Gwen &amp; Fred</h1>
+    <button class="rond burger" id="btnBurger" onclick="ouvrirTiroir()" aria-label="Ouvrir le menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <h1 class="titre-site" onclick="allerAccueil()" title="Revenir au tableau de bord">Maison Gwen &amp; Fred</h1>
     <div class="recherche" id="recherche"><div class="champ"><button class="rond" id="btnCherche" title="Rechercher (touche /)" aria-label="Rechercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button><input id="champCherche" placeholder="Rechercher une opération, un commerçant, un montant, un mois…" autocomplete="off"></div><div class="resultats" id="resultats"></div></div>
     <div class="puces" id="puces"></div>
     <div class="profil" id="profil"></div>
@@ -220,6 +267,12 @@
     <main id="page"><div class="chargement">Chargement des comptes…</div></main>
   </div>
 </div>
+<div class="voile-tiroir" id="voileTiroir" onclick="fermerTiroir()"></div>
+<aside class="tiroir" id="tiroir" aria-hidden="true">
+  <div class="tiroir-tete"><b class="titre-site" onclick="allerAccueil()">Maison Gwen &amp; Fred</b><button class="rond" onclick="fermerTiroir()" aria-label="Fermer le menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <nav id="navTiroir"></nav>
+  <div class="tiroir-pied" id="piedTiroir"></div>
+</aside>
 <div class="bulle" id="bulle"></div>
 <div id="ecranPublic"></div>
 
@@ -346,7 +399,7 @@ function courbes(cible, labels, series, opts){
   var s='<svg viewBox="0 0 '+W+' '+H+'" height="'+H+'">';
   e.ticks.forEach(function(t){ s+='<line x1="'+g+'" x2="'+(W-d)+'" y1="'+Y(t)+'" y2="'+Y(t)+'" stroke="'+(t===0?'#b9bfcc':'#efeae3')+'" stroke-width="'+(t===0?1.4:1)+'"/><text x="'+(g-8)+'" y="'+(Y(t)+4)+'" text-anchor="end" font-size="11.5" fill="#8a91a2">'+kEur(t)+'</text>'; });
   var pasL=Math.max(1,Math.ceil(n/(W/70)));
-  labels.forEach(function(l,i){ if(i%pasL===0||i===n-1) s+='<text x="'+X(i)+'" y="'+(H-12)+'" text-anchor="middle" font-size="11.5" fill="#8a91a2">'+esc(opts.fmtLabel?opts.fmtLabel(l):l)+'</text>'; });
+  labels.forEach(function(l,i){ if((i%pasL===0 && (n-1-i>=pasL*0.6||i===n-1))||i===n-1) s+='<text x="'+X(i)+'" y="'+(H-12)+'" text-anchor="middle" font-size="11.5" fill="#8a91a2">'+esc(opts.fmtLabel?opts.fmtLabel(l):l)+'</text>'; });
   series.forEach(function(se){ if(se.cache)return;
     if(se.aire){ var pa='M'+X(0)+','+Y(0); se.values.forEach(function(v,i){pa+=' L'+X(i)+','+Y(v);}); pa+=' L'+X(n-1)+','+Y(0)+' Z'; s+='<path d="'+pa+'" fill="'+se.color+'" opacity=".10"/>'; }
     var p=''; se.values.forEach(function(v,i){ p+=(i?' L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1); });
@@ -401,7 +454,7 @@ function jauge(cible, f, texte, unite){ // f entre 0 et 1, du rouge (0) au vert 
   f=Math.max(0,Math.min(1,isFinite(f)?f:0)); var W=170,H=100,c=85,R=70,ep=17;
   function arc(a0,a1,col){ var p0=Math.PI*(1-a0), p1=Math.PI*(1-a1); return '<path d="M'+(c+R*Math.cos(p0))+','+(90-R*Math.sin(p0))+' A'+R+','+R+' 0 0 1 '+(c+R*Math.cos(p1))+','+(90-R*Math.sin(p1))+'" stroke="'+col+'" stroke-width="'+ep+'" fill="none"/>'; }
   var id='gj'+Math.random().toString(36).slice(2,7);
-  var s='<svg viewBox="0 0 '+W+' '+H+'" style="width:190px;height:112px;margin:0 auto"><defs><linearGradient id="'+id+'" x1="0" x2="1"><stop offset="0" stop-color="#e2582b"/><stop offset=".55" stop-color="#eda13a"/><stop offset="1" stop-color="#3fa564"/></linearGradient></defs>'+arc(0,0.9999,'#eceef2');
+  var s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;max-width:190px;height:auto;aspect-ratio:170/100;margin:0 auto;display:block"><defs><linearGradient id="'+id+'" x1="0" x2="1"><stop offset="0" stop-color="#e2582b"/><stop offset=".55" stop-color="#eda13a"/><stop offset="1" stop-color="#3fa564"/></linearGradient></defs>'+arc(0,0.9999,'#eceef2');
   if(f>0.005) s+=arc(0,Math.min(f,0.9999),'url(#'+id+')');
   s+='<text x="'+c+'" y="86" text-anchor="middle" font-size="31" font-weight="700" fill="#1f2a44">'+esc(texte)+(unite?'<tspan font-size="15" dx="2">'+esc(unite)+'</tspan>':'')+'</text></svg>';
   cible.innerHTML=s;
@@ -418,7 +471,7 @@ function compteur(cible, part, texte, unite, ton){
   var T=(typeof ton==='number')?{arc:couleurNote(ton),txt:couleurNote(ton)}:(TONS[ton]||TONS.moyen);
   function arc(a0,a1,col){ var p0=Math.PI*(1-a0), p1=Math.PI*(1-a1); return '<path d="M'+(c+R*Math.cos(p0))+','+(90-R*Math.sin(p0))+' A'+R+','+R+' 0 0 1 '+(c+R*Math.cos(p1))+','+(90-R*Math.sin(p1))+'" stroke="'+col+'" stroke-width="'+ep+'" fill="none" stroke-linecap="butt"/>'; }
   var taille=String(texte).length>6?24:31;
-  var s='<svg viewBox="0 0 '+W+' '+H+'" style="width:190px;height:112px;margin:0 auto">'+arc(0,0.9999,'#eceef2');
+  var s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;max-width:190px;height:auto;aspect-ratio:170/100;margin:0 auto;display:block">'+arc(0,0.9999,'#eceef2');
   if(part>0.005) s+=arc(0,Math.min(part,0.9999),T.arc);
   s+='<text x="'+c+'" y="86" text-anchor="middle" font-size="'+taille+'" font-weight="700" fill="'+T.txt+'">'+esc(texte)+(unite?'<tspan font-size="15" dx="2">'+esc(unite)+'</tspan>':'')+'</text></svg>';
   cible.innerHTML=s;
@@ -451,11 +504,19 @@ var PAGES = [
 ];
 var pageCourante='accueil', filtreOps={};
 
+function allerAccueil(){ fermerTiroir(); if(D) aller('accueil'); }
+function ouvrirTiroir(){ if(!D) return; dessinerNav(); document.body.classList.add('tiroir-ouvert'); el('tiroir').setAttribute('aria-hidden','false'); }
+function fermerTiroir(){ document.body.classList.remove('tiroir-ouvert'); var t=el('tiroir'); if(t) t.setAttribute('aria-hidden','true'); }
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') fermerTiroir(); });
+window.addEventListener('resize',function(){ if(window.innerWidth>800) fermerTiroir(); });
+function ajusterPlaceholder(){ var c=el('champCherche'); if(c) c.placeholder=window.innerWidth<=800?'Rechercher…':'Rechercher une opération, un commerçant, un montant, un mois…'; }
+window.addEventListener('resize',ajusterPlaceholder); document.addEventListener('DOMContentLoaded',ajusterPlaceholder); ajusterPlaceholder();
 function dessinerNav(){
   var liste=PAGES.slice(); if(D && D.admin){ liste.push({t:'RÉSERVÉ À FRED'}); liste.push({id:'admin', nom:'Administration', ico:'⚙️', c:'#e8eaf0'}); }
   var s=''; liste.forEach(function(p){ if(p.t){ s+='<h3>'+p.t+'</h3>'; return; }
     s+='<a class="'+(p.avenir?'avenir':'')+(p.id===pageCourante?' actif':'')+'" '+(p.avenir?'':'onclick="aller(\''+p.id+'\')"')+'><span class="ico" style="background:'+p.c+'">'+p.ico+'</span>'+esc(p.nom)+(p.avenir?'<small>à venir</small>':'')+'</a>'; });
-  el('nav').innerHTML=s;
+  el('nav').innerHTML=s; el('navTiroir').innerHTML=s;
+  el('piedTiroir').innerHTML=D?('<b>'+D.ops.length+'</b> opérations'+(D.majLe?'<br>Mis à jour le '+esc(D.majLe):'')):'';
 }
 // Historique des pages visitées, pour le bouton « Retour »
 var pileRetour=[], arrivee=null;
@@ -463,7 +524,7 @@ function aller(id, filtre, opt){ if(!D){ return; } opt=opt||{}; if(id==='admin' 
   var f=filtre!==undefined?(filtre||{}):(id==='operations'||id==='carte'?{}:undefined);
   var ici={id:id, f:f===undefined?undefined:JSON.parse(JSON.stringify(f)), zone:opt.zone};
   if(arrivee && !opt.retour && !(arrivee.id===ici.id && JSON.stringify(arrivee.f)===JSON.stringify(ici.f))){ pileRetour.push(arrivee); if(pileRetour.length>30) pileRetour.shift(); }
-  cacherAide(); montrerAide.cur=null; arrivee=ici; pageCourante=id; if(filtre!==undefined) filtreOps=filtre||{}; dessinerNav(); el('page').scrollTop=0; window.scrollTo(0,0); RENDUS[id]();
+  cacherAide(); fermerTiroir(); montrerAide.cur=null; arrivee=ici; pageCourante=id; if(filtre!==undefined) filtreOps=filtre||{}; dessinerNav(); el('page').scrollTop=0; window.scrollTo(0,0); RENDUS[id]();
   if(pileRetour.length){ var prec=pileRetour[pileRetour.length-1], nom=(PAGES.filter(function(p){return p.id===prec.id;})[0]||{nom:prec.id==='admin'?'Administration':''}).nom;
     el('page').insertAdjacentHTML('afterbegin','<button class="retour" onclick="retour()" title="Revenir à la page précédente">← Retour <span>'+esc(nom)+'</span></button>'); }
   if(opt.zone && el(opt.zone)){ var z=el(opt.zone); setTimeout(function(){ if(z.getBoundingClientRect().top>window.innerHeight*0.5) z.scrollIntoView({behavior:'smooth',block:'start'}); ((z.tagName==='H4'&&z.nextElementSibling)||z).classList.add('zone-visee'); },60); }
@@ -854,7 +915,7 @@ function ecranConnexion(message, proposerEffacer){
   var url='https://accounts.google.com/o/oauth2/v2/auth?'+[
     'client_id='+encodeURIComponent(c.clientId||''),'redirect_uri='+encodeURIComponent(c.urlSite||''),
     'response_type=id_token','scope='+encodeURIComponent('openid email profile'),'nonce='+nonce,'prompt=select_account'].join('&');
-  D=null; el('puces').innerHTML=''; el('nav').innerHTML=''; el('page').innerHTML=''; el('profil').innerHTML=''; fermerRecherche(); el('champCherche').value='';
+  D=null; fermerTiroir(); el('puces').innerHTML=''; el('nav').innerHTML=''; el('navTiroir').innerHTML=''; el('page').innerHTML=''; el('profil').innerHTML=''; fermerRecherche(); el('champCherche').value='';
   var ep=el('ecranPublic');
   ep.style.backgroundImage='url("'+(c.fond||'https://aerocontact-group.github.io/maison/fond.jpg')+'")';
   ep.innerHTML='<h1 class="titre-maison">Maison Gwen &amp; Fred</h1><div class="boite"><h2>Accès réservé</h2>'+
@@ -1020,7 +1081,7 @@ function lancer(){
   bulle=el('bulle');
   try{ localStorage.removeItem('taille'); }catch(e){}
   installerRecherche(); installerProfil();
-  var r; window.addEventListener('resize',function(){ clearTimeout(r); r=setTimeout(function(){ if(D) RENDUS[pageCourante](); },200); });
+  var r, largeurPrec=window.innerWidth; window.addEventListener('resize',function(){ clearTimeout(r); r=setTimeout(function(){ if(!D || window.innerWidth===largeurPrec) return; largeurPrec=window.innerWidth; if(arrivee) aller(arrivee.id, arrivee.f, {retour:true}); else RENDUS[pageCourante](); },200); });
   if(!(window.google && google.script && google.script.run)){
     if(window.DONNEES_DEMO){ demarrer(window.DONNEES_DEMO); } else { ecranConnexion(); }
     return;
