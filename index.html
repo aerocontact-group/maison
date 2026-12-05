@@ -260,6 +260,13 @@
   .pp-mois{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
   .pp-mois button{border:1px solid var(--trait);background:#fff;border-radius:999px;padding:6px 13px;font:inherit;font-size:13.5px;font-weight:600;color:var(--doux);cursor:pointer}
   .pp-mois button.actif{background:var(--encre);border-color:var(--encre);color:#fff}
+  .pp-annees{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .pp-annees button{border:0;background:#eef0f5;border-radius:8px;padding:6px 12px;font:inherit;font-size:13.5px;font-weight:700;color:var(--doux);cursor:pointer}
+  .pp-annees button.actif{background:#dfe9ff;color:#2453c7}
+  .pp-annees button.cemois{background:#e3f4e8;color:#2f7d4c}
+  .pp-annees button.cemois.actif{background:#2f7d4c;color:#fff}
+  tr.choisi td{background:#f4f7ff}
+  tr.pp-total td{border-top:2px solid var(--trait);background:#fafbfc}
   .pp-tete{display:flex;align-items:center;gap:12px;margin-bottom:10px}
   .pp-tete .rondp{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
   .pp-tete b{font-size:17px;display:block}
@@ -620,7 +627,10 @@ RENDUS.partage = function(){
   var L=P.lignes, mois=moisAvecPartage();
   if(!moisPartage||mois.indexOf(moisPartage)<0) moisPartage=mois.indexOf(P.mois)>=0?P.mois:mois[mois.length-1];
   h+='<p class="pp-intro">Ce que chacun verse sur les comptes communs. Touchez une ligne pour la marquer comme faite (ou la décocher).</p>';
-  h+='<div class="pp-mois">'+mois.map(function(k){return '<button data-m="'+k+'" class="'+(k===moisPartage?'actif':'')+'">'+nomMois(k)+(k===P.mois?' · ce mois-ci':'')+'</button>';}).join('')+'</div>';
+  var anSel=moisPartage.slice(0,4), annees=[]; mois.forEach(function(k){ var y=k.slice(0,4); if(annees.indexOf(y)<0) annees.push(y); }); annees.reverse();
+  h+='<div class="pp-annees">'+(mois.indexOf(P.mois)>=0?'<button data-m="'+P.mois+'" class="cemois'+(moisPartage===P.mois?' actif':'')+'">Ce mois-ci</button>':'')+
+    annees.map(function(y){ var ks=mois.filter(function(k){return k.slice(0,4)===y;}); return '<button data-m="'+(y===P.mois.slice(0,4)&&ks.indexOf(P.mois)>=0?P.mois:ks[ks.length-1])+'" class="'+(y===anSel?'actif':'')+'">'+y+'</button>'; }).join('')+'</div>';
+  h+='<div class="pp-mois">'+mois.filter(function(k){return k.slice(0,4)===anSel;}).reverse().map(function(k){return '<button data-m="'+k+'" class="'+(k===moisPartage?'actif':'')+'">'+nomMois(k).replace(/ \d{4}$/,'')+(k===P.mois?' · ce mois-ci':'')+'</button>';}).join('')+'</div>';
   h+='<div id="ppMsg" class="pp-note" style="margin:-6px 0 10px"></div>';
   // Une carte par personne
   h+='<div class="grille g2">'+['Fred','Gwen'].map(function(qui){
@@ -653,13 +663,24 @@ RENDUS.partage = function(){
       T.map(function(x){return '<tr><td><b style="color:'+(COULEUR_PERSONNE[x.qui]||'inherit')+'">'+esc(x.qui)+'</b></td><td>'+esc(x.compte)+'</td><td>'+esc(x.objet)+'</td><td class="n">'+eur(x.montant)+'</td></tr>';}).join('')+
       ['Fred','Gwen'].map(function(qui){ var t=somme(T.filter(function(x){return x.qui===qui;}),function(x){return x.montant;}); return '<tr><td colspan="3"><b>Total '+qui+' par mois</b></td><td class="n"><b>'+eur(t)+'</b></td></tr>'; }).join('')+'</table></div>';
   }
-  // Historique
-  h+='<h4>Mois par mois <span>ce que chacun a versé sur ce qui était prévu</span></h4><div class="carte"><table><tr><th>Mois</th><th class="n">Fred</th><th class="n">Gwen</th><th>État</th></tr>'+
-    mois.slice().reverse().map(function(k){ var bf=bilanPartage(L.filter(function(x){return x.mois===k&&x.qui==='Fred';})), bg=bilanPartage(L.filter(function(x){return x.mois===k&&x.qui==='Gwen';})), reste=bf.reste+bg.reste;
-      return '<tr class="clic" data-m="'+k+'"><td><b>'+nomMois(k)+'</b></td><td class="n">'+eur(bf.fait)+' <small style="color:#8a91a2">/ '+eur(bf.total)+'</small></td><td class="n">'+eur(bg.fait)+' <small style="color:#8a91a2">/ '+eur(bg.total)+'</small></td><td>'+(reste<=0.5?'<span class="etiquette e-rev" style="background:#e3f4e8;color:#2f7d4c">Tout versé</span>':'<span class="etiquette" style="background:#fdeedd;color:#a5561c">reste '+eur(reste)+'</span>')+'</td></tr>'; }).join('')+'</table></div>';
-  h+='<p class="pp-note">Les lignes viennent de l\'onglet « Qui paie quoi » du classeur. Au début de chaque mois, les versements habituels (la règle ci-dessus) sont ajoutés tout seuls. Les virements reçus sur le CIC sont reconnus automatiquement (coche vert clair). Pour changer un montant, ajouter ou suspendre une ligne, il suffit de modifier l\'onglet dans le classeur.'+(D.admin&&D.classeur?' <a href="'+esc(D.classeur)+'" target="_blank" rel="noopener">Ouvrir le classeur</a>.':'')+'</p>';
+  // Par année et au total
+  var parQui=function(lst,q){ return bilanPartage(lst.filter(function(x){return x.qui===q;})); };
+  var pct=function(a,b){ return (a+b)>0?Math.round(a/(a+b)*100):0; };
+  var celluleBilan=function(b){ return eur(b.total)+(b.reste>0.5?'<br><small style="color:#a5561c">reste '+eur(b.reste)+'</small>':''); };
+  var tf=parQui(L.filter(function(x){return /^\d{4}-\d{2}$/.test(x.mois);}),'Fred'), tg=parQui(L.filter(function(x){return /^\d{4}-\d{2}$/.test(x.mois);}),'Gwen');
+  h+='<h4>Par année <span>tout ce qui était prévu, de '+nomMois(mois[0])+' à '+nomMois(mois[mois.length-1])+'</span></h4><div class="carte"><table class="pp-annuel"><tr><th>Année</th><th class="n">Fred</th><th class="n">Gwen</th><th class="n">Total</th><th class="n">Part de Fred</th><th class="n">Mois</th></tr>'+
+    annees.map(function(y){ var ly=L.filter(function(x){return x.mois.slice(0,4)===y && /^\d{4}-\d{2}$/.test(x.mois);}), bf=parQui(ly,'Fred'), bg=parQui(ly,'Gwen'), nm=mois.filter(function(k){return k.slice(0,4)===y;}).length;
+      return '<tr class="clic'+(y===anSel?' choisi':'')+'" data-m="'+(mois.filter(function(k){return k.slice(0,4)===y;}).slice(-1)[0])+'"><td><b>'+y+'</b></td><td class="n">'+celluleBilan(bf)+'</td><td class="n">'+celluleBilan(bg)+'</td><td class="n"><b>'+eur(bf.total+bg.total)+'</b></td><td class="n">'+pct(bf.total,bg.total)+' %</td><td class="n">'+nm+'</td></tr>'; }).join('')+
+    '<tr class="pp-total"><td><b>Total</b></td><td class="n"><b>'+eur(tf.total)+'</b></td><td class="n"><b>'+eur(tg.total)+'</b></td><td class="n"><b>'+eur(tf.total+tg.total)+'</b></td><td class="n"><b>'+pct(tf.total,tg.total)+' %</b></td><td class="n"><b>'+mois.length+'</b></td></tr></table></div>';
+  // Mois par mois de l'année choisie
+  var moisAn=mois.filter(function(k){return k.slice(0,4)===anSel;}).reverse(), lAn=L.filter(function(x){return x.mois.slice(0,4)===anSel;}), af=parQui(lAn,'Fred'), ag=parQui(lAn,'Gwen');
+  h+='<h4>Mois par mois en '+anSel+' <span>ce que chacun a versé sur ce qui était prévu · touchez un mois pour le détail</span></h4><div class="carte"><table><tr><th>Mois</th><th class="n">Fred</th><th class="n">Gwen</th><th class="n">Total</th><th>État</th></tr>'+
+    moisAn.map(function(k){ var lk=L.filter(function(x){return x.mois===k;}), bf=parQui(lk,'Fred'), bg=parQui(lk,'Gwen'), reste=bf.reste+bg.reste;
+      return '<tr class="clic'+(k===moisPartage?' choisi':'')+'" data-m="'+k+'"><td><b>'+nomMois(k)+'</b></td><td class="n">'+eur(bf.fait)+' <small style="color:#8a91a2">/ '+eur(bf.total)+'</small></td><td class="n">'+eur(bg.fait)+' <small style="color:#8a91a2">/ '+eur(bg.total)+'</small></td><td class="n">'+eur(bf.total+bg.total)+'</td><td>'+(reste<=0.5?'<span class="etiquette e-rev" style="background:#e3f4e8;color:#2f7d4c">Tout versé</span>':'<span class="etiquette" style="background:#fdeedd;color:#a5561c">reste '+eur(reste)+'</span>')+'</td></tr>'; }).join('')+
+    '<tr class="pp-total"><td><b>Total '+anSel+'</b></td><td class="n"><b>'+eur(af.total)+'</b></td><td class="n"><b>'+eur(ag.total)+'</b></td><td class="n"><b>'+eur(af.total+ag.total)+'</b></td><td></td></tr></table></div>';
+  h+='<p class="pp-note">Les lignes viennent de l\'onglet « Qui paie quoi » du classeur. Au début de chaque mois, les versements habituels (la règle ci-dessus) sont ajoutés tout seuls. Les virements reçus sur le CIC sont reconnus automatiquement (coche vert clair). Pour changer un montant, ajouter ou suspendre une ligne, il suffit de modifier l\'onglet dans le classeur. L\'historique avant septembre 2026 est repris des mails « COUPLE » : les mois sans mail n\'apparaissent pas.'+(D.admin&&D.classeur?' <a href="'+esc(D.classeur)+'" target="_blank" rel="noopener">Ouvrir le classeur</a>.':'')+'</p>';
   el('page').innerHTML=h;
-  el('page').querySelectorAll('.pp-mois button, tr[data-m]').forEach(function(b){ b.onclick=function(){ moisPartage=b.getAttribute('data-m'); RENDUS.partage(); if(b.tagName==='TR') window.scrollTo({top:0,behavior:'smooth'}); }; });
+  el('page').querySelectorAll('.pp-mois button, .pp-annees button, tr[data-m]').forEach(function(b){ b.onclick=function(){ moisPartage=b.getAttribute('data-m'); RENDUS.partage(); if(b.tagName==='TR') window.scrollTo({top:0,behavior:'smooth'}); }; });
   el('page').querySelectorAll('.pp-ligne').forEach(function(l){ l.onclick=function(){ cocherLigne(l.getAttribute('data-id')); }; });
 };
 
