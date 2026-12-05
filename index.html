@@ -264,6 +264,21 @@
   .pp-annees button{border:0;background:#eef0f5;border-radius:8px;padding:6px 12px;font:inherit;font-size:13.5px;font-weight:700;color:var(--doux);cursor:pointer}
   .pp-annees button.actif{background:var(--vert);color:#fff}
   .pp-ligne.agg{cursor:default}
+  .manque{color:#b4581b;font-weight:600} .retard{color:var(--rouge);font-weight:700}
+  .pp-reste small{display:block;margin-top:2px}
+  .pp-ligne.ligne-manque{background:#fff8f0} .pp-ligne.ligne-manque .coche{border-color:#e8a46b}
+  .pp-ligne.ligne-retard{background:#fdf0ee} .pp-ligne.ligne-retard .coche{border-color:var(--rouge)}
+  .pp-alerte{background:#fff8f0;border:1px solid #f3d3b4;border-radius:14px;padding:12px 16px;margin:0 0 16px;display:grid;gap:10px}
+  .pp-alerte.ok{background:var(--vert-pale);border-color:#c5e6cf;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+  .pp-alerte.ok b{color:#2f7d4c} .pp-alerte.ok span{color:var(--doux);font-size:13.5px}
+  .pp-al-l > b{display:flex;align-items:center;gap:8px;font-size:15px}
+  .pp-al-l .rondp{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:12px;font-weight:800}
+  .pp-al-l > span{font-size:13px;margin-left:32px}
+  .pp-al-l > span.ok{color:var(--vert);font-weight:700;margin-left:8px}
+  .pp-al-l{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+  .pp-al-puces{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;margin-left:32px}
+  .pp-al-puces button{border:1px solid #f0c9a4;background:#fff;border-radius:999px;padding:4px 11px;font:inherit;font-size:12.5px;color:#7a4416;cursor:pointer}
+  .pp-al-puces button.retard{border-color:#f0b7af;background:#fdf0ee;color:var(--rouge)}
   .pp-ligne.agg .coche{background:#eef0f5;border-color:#eef0f5;color:var(--doux);font-size:12px;font-weight:700}
   tr.choisi td{background:var(--vert-pale)}
   tr.pp-total td{border-top:2px solid var(--trait);background:#fafbfc}
@@ -631,7 +646,13 @@ RENDUS.partage = function(){
   var tout=moisPartage==='TOUT', anVue=moisPartage.indexOf('AN:')===0, agg=tout||anVue;
   var dansSel=function(k){ return tout?estMois(k):(anVue?(estMois(k)&&k.slice(0,4)===moisPartage.slice(3)):k===moisPartage); };
   var libSel=tout?'sur toute la période':(anVue?'en '+moisPartage.slice(3):'en '+nomMois(moisPartage));
-  h+='<p class="pp-intro">Ce que chacun verse sur les comptes communs. Touchez une ligne pour la marquer comme faite (ou la décocher).</p>';
+  h+='<p class="pp-intro">Qui a payé quoi sur les comptes communs, et ce qui n\'est pas encore versé. Touchez une ligne pour la marquer comme faite (ou la décocher).</p>';
+  var dus=L.filter(function(x){ if(!estMois(x.mois)||x.mois>P.mois) return false; var e=etatPartage(x); return !e.fait&&!e.suspendu; });
+  if(!dus.length) h+='<div class="pp-alerte ok"><b>✓ Tout le monde est à jour</b><span>Tous les versements prévus jusqu\'à '+nomMois(P.mois)+' sont faits.</span></div>';
+  else h+='<div class="pp-alerte">'+['Fred','Gwen'].map(function(qui){ var d=dus.filter(function(x){return x.qui===qui;}); if(!d.length) return '<div class="pp-al-l"><b><span class="rondp" style="background:'+COULEUR_PERSONNE[qui]+'">'+qui[0]+'</span>'+qui+'</b><span class="ok">✓ à jour</span></div>';
+      var t=somme(d,function(x){return x.montant;}), nR=d.filter(function(x){return x.mois<P.mois;}).length;
+      return '<div class="pp-al-l"><b><span class="rondp" style="background:'+COULEUR_PERSONNE[qui]+'">'+qui[0]+'</span>'+qui+' n\'a pas encore versé '+eur(t)+'</b>'+(nR?'<span class="retard">dont '+nR+' versement'+(nR>1?'s':'')+' en retard</span>':'')+
+        '<div class="pp-al-puces">'+d.slice().sort(function(a,b){return a.mois<b.mois?-1:1;}).map(function(x){ var r=x.mois<P.mois; return '<button data-m="'+x.mois+'" class="'+(r?'retard':'')+'">'+(r?'⚠ ':'')+nomMois(x.mois,true)+' · '+esc(x.objet)+' · <b>'+eur(x.montant)+'</b></button>'; }).join('')+'</div></div>'; }).join('')+'</div>';
   var anSel=tout?'':(anVue?moisPartage.slice(3):moisPartage.slice(0,4)), annees=[]; mois.forEach(function(k){ var y=k.slice(0,4); if(annees.indexOf(y)<0) annees.push(y); }); annees.reverse();
   h+='<div class="pp-annees">'+(mois.indexOf(P.mois)>=0?'<button data-m="'+P.mois+'" class="cemois'+(moisPartage===P.mois?' actif':'')+'">Ce mois-ci</button>':'')+
     annees.map(function(y){ return '<button data-m="'+(y===P.mois.slice(0,4)&&mois.indexOf(P.mois)>=0?P.mois:'AN:'+y)+'" class="'+(y===anSel?'actif':'')+'">'+y+'</button>'; }).join('')+
@@ -643,16 +664,15 @@ RENDUS.partage = function(){
   h+='<div class="grille g2">'+['Fred','Gwen'].map(function(qui){
     var lm=L.filter(function(x){return dansSel(x.mois) && x.qui===qui;}), b=bilanPartage(lm);
     var nbM={}; lm.forEach(function(x){ nbM[x.mois]=1; }); nbM=Object.keys(nbM).length;
-    var c='<div class="carte"><div class="pp-tete"><span class="rondp" style="background:'+COULEUR_PERSONNE[qui]+'">'+qui[0]+'</span><div><b>'+qui+'</b><small>'+eur(b.total)+(agg?' prévus '+libSel+' ('+nbM+' mois)':' à verser '+libSel)+'</small></div>'+
-      (agg?'<div class="pp-reste">versé<strong>'+eur(b.fait)+'</strong>'+(b.reste>0.5?'<small style="color:#a5561c">reste '+eur(b.reste)+' à verser</small>':'<small class="ok" style="color:var(--vert)">tout est versé ✓</small>')+'</div></div>'
-        :'<div class="pp-reste">'+(b.reste<=0.5?'<strong class="ok">Tout est versé ✓</strong>':'reste à verser<strong>'+eur(b.reste)+'</strong>')+'</div></div>')+
+    var c='<div class="carte"><div class="pp-tete"><span class="rondp" style="background:'+COULEUR_PERSONNE[qui]+'">'+qui[0]+'</span><div><b>'+qui+'</b><small>'+eur(b.total)+' prévus '+libSel+(agg?' ('+nbM+' mois)':'')+'</small></div>'+
+      '<div class="pp-reste">a versé<strong>'+eur(b.fait)+'</strong>'+(b.reste>0.5?'<small class="manque">pas encore versé : '+eur(b.reste)+'</small>':'<small style="color:var(--vert);font-weight:700">tout est versé ✓</small>')+'</div></div>'+
       '<div class="pp-barre"><i style="width:'+(b.total?Math.round(b.fait/b.total*100):0)+'%"></i></div>';
     if(agg){
       if(!lm.length) c+='<div class="vide">Rien de prévu.</div>';
-      var grp={}, ordre=[]; lm.forEach(function(x){ if(x.statut==='Suspendu') return; var k=x.objet; if(!grp[k]){ grp[k]={objet:x.objet, comptes:{}, mt:0, mois:{}}; ordre.push(k); } grp[k].mt+=x.montant; grp[k].comptes[x.compte]=1; grp[k].mois[x.mois]=1; });
+      var grp={}, ordre=[]; lm.forEach(function(x){ var e=etatPartage(x); if(e.suspendu) return; var k=x.objet; if(!grp[k]){ grp[k]={objet:x.objet, comptes:{}, mt:0, fait:0, mois:{}}; ordre.push(k); } grp[k].mt+=x.montant; if(e.fait) grp[k].fait+=x.montant; grp[k].comptes[x.compte]=1; grp[k].mois[x.mois]=1; });
       ordre.sort(function(a,b){ return grp[b].mt-grp[a].mt; });
       ordre.forEach(function(k){ var g=grp[k], n=Object.keys(g.mois).length;
-        c+='<div class="pp-ligne agg"><span class="coche">Σ</span><div class="txt"><b>'+esc(g.objet)+'</b><small>'+esc(Object.keys(g.comptes).join(', '))+' · '+n+' mois</small></div><span class="mt">'+eur(g.mt)+'</span></div>'; });
+        c+='<div class="pp-ligne agg"><span class="coche">Σ</span><div class="txt"><b>'+esc(g.objet)+'</b><small>'+esc(Object.keys(g.comptes).join(', '))+' · '+n+' mois'+(g.mt-g.fait>0.5?' · <span class="manque">pas encore versé : '+eur(g.mt-g.fait)+'</span>':'')+'</small></div><span class="mt">'+eur(g.mt)+'</span></div>'; });
       return c+'</div>';
     }
     if(!lm.length) c+='<div class="vide">Rien de prévu ce mois-là.</div>';
@@ -660,8 +680,10 @@ RENDUS.partage = function(){
       if(e.auto) detail+=' · vu sur le CIC le '+dateFr(e.vu.d)+' ('+eur2(e.vu.cre)+')';
       else if(e.fait) detail+=' · fait'+(x.faitLe?' le '+dateFr(x.faitLe):'')+(x.par?' par '+esc(x.par):'');
       else if(e.suspendu) detail+=' · suspendu';
+      var manque=!e.fait&&!e.suspendu, retard=manque&&x.mois<P.mois;
+      if(manque) detail='<span class="'+(retard?'retard':'manque')+'">'+(retard?'en retard, pas encore versé':'pas encore versé')+'</span> · '+detail;
       if(x.note) detail+=' · '+esc(x.note);
-      c+='<div class="pp-ligne'+(e.fait?' fait':'')+(e.auto?' auto':'')+(e.suspendu?' suspendu':'')+'" data-id="'+esc(x.id)+'" title="'+(e.suspendu?'Suspendu : à modifier dans le tableur':'Toucher pour cocher ou décocher')+'"><span class="coche">'+(e.fait?'✓':'')+'</span><div class="txt"><b>'+esc(x.objet)+'</b><small>'+detail+'</small></div><span class="mt">'+eur(x.montant)+'</span></div>'; });
+      c+='<div class="pp-ligne'+(e.fait?' fait':'')+(manque?(retard?' ligne-retard':' ligne-manque'):'')+(e.auto?' auto':'')+(e.suspendu?' suspendu':'')+'" data-id="'+esc(x.id)+'" title="'+(e.suspendu?'Suspendu : à modifier dans le tableur':'Toucher pour cocher ou décocher')+'"><span class="coche">'+(e.fait?'✓':'')+'</span><div class="txt"><b>'+esc(x.objet)+'</b><small>'+detail+'</small></div><span class="mt">'+eur(x.montant)+'</span></div>'; });
     return c+'</div>'; }).join('')+'</div>';
   // Rattrapage d'impôts
   var R=L.filter(function(x){return /^Rattrapage/i.test(x.objet) && /^\d{4}-\d{2}$/.test(x.mois);});
@@ -699,7 +721,7 @@ RENDUS.partage = function(){
   }
   h+='<p class="pp-note">Les lignes viennent de l\'onglet « Qui paie quoi » du classeur. Au début de chaque mois, les versements habituels (la règle ci-dessus) sont ajoutés tout seuls. Les virements reçus sur le CIC sont reconnus automatiquement (coche vert clair). Pour changer un montant, ajouter ou suspendre une ligne, il suffit de modifier l\'onglet dans le classeur. L\'historique avant septembre 2026 est repris des mails « COUPLE » : les mois sans mail n\'apparaissent pas.'+(D.admin&&D.classeur?' <a href="'+esc(D.classeur)+'" target="_blank" rel="noopener">Ouvrir le classeur</a>.':'')+'</p>';
   el('page').innerHTML=h;
-  el('page').querySelectorAll('.pp-mois button, .pp-annees button, tr[data-m]').forEach(function(b){ b.onclick=function(){ moisPartage=b.getAttribute('data-m'); RENDUS.partage(); if(b.tagName==='TR') window.scrollTo({top:0,behavior:'smooth'}); }; });
+  el('page').querySelectorAll('.pp-mois button, .pp-annees button, .pp-al-puces button, tr[data-m]').forEach(function(b){ b.onclick=function(){ moisPartage=b.getAttribute('data-m'); RENDUS.partage(); if(b.tagName==='TR') window.scrollTo({top:0,behavior:'smooth'}); }; });
   el('page').querySelectorAll('.pp-ligne').forEach(function(l){ l.onclick=function(){ cocherLigne(l.getAttribute('data-id')); }; });
 };
 
