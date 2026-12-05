@@ -312,6 +312,8 @@ function preparer(brut){
   D = {ops:ops, cartes:cartes, mois:mois, parMois:parMois, annees:annees, categories:categories, lu:brut.lu, classeur:brut.classeur, demo:brut.demo, soldeCompte:sc, majLe:brut.majLe||'', qui:brut.qui||null, admin:brut.admin||null};
 }
 
+var PERIODES={ '30j':{jours:30,court:'30 jours',long:'les 30 derniers jours'}, '3m':{jours:91,court:'3 mois',long:'les 3 derniers mois'}, '12m':{jours:365,court:'12 mois',long:'les 12 derniers mois'} };
+function periodeAccueil(){ var p=null; try{ p=localStorage.getItem('fg_periode'); }catch(e){} return PERIODES[p]?p:'30j'; }
 function derniersMois(n){ return D.mois.slice(-n); }
 function opsDe(listeMois){ var s={}; listeMois.forEach(function(k){s[k]=1;}); return D.ops.filter(function(o){return s[o.mois];}); }
 function totalPar(liste,cle,champ){ var r={}; liste.forEach(function(o){ var v=o[champ]; if(v>0){ r[o[cle]]=(r[o[cle]]||0)+v; } }); return r; }
@@ -438,14 +440,20 @@ RENDUS.accueil = function(){
   var inc=somme(o12,function(o){return o.nature==='Incompressible'?o.deb:0;});
   var moisCourant=D.mois[D.mois.length-1], pMc=D.parMois[moisCourant];
   var precedents=D.mois.slice(-13,-1), moyDep=precedents.length?somme(precedents,function(k){return D.parMois[k].dep;})/precedents.length:0;
-  var epargne=rev>0?(rev-dep)/rev:0;
+  // Compteurs : sur la période choisie (30 jours par défaut, c'est ce qui compte le plus au quotidien)
+  var P=PERIODES[periodeAccueil()], aujP=new Date().toISOString().slice(0,10), finP=D.ops.length?D.ops[D.ops.length-1].d:aujP; if(finP>aujP) finP=aujP;
+  var debP=new Date(new Date(finP+'T12:00:00').getTime()-(P.jours-1)*86400000).toISOString().slice(0,10);
+  var oP=D.ops.filter(function(o){return o.d>=debP && o.d<=finP;});
+  var pRev=somme(oP,function(o){return o.cre;}), pDep=somme(oP,function(o){return o.deb;}), pInc=somme(oP,function(o){return o.nature==='Incompressible'?o.deb:0;});
+  var epargne=pRev>0?(pRev-pDep)/pRev:(pDep>0?-1:0);
   var auj=new Date(), jour=auj.getDate();
   var h='<div class="surtitre">Aujourd\'hui · '+auj.getDate()+' '+MOIS_LONG[auj.getMonth()]+' '+auj.getFullYear()+'</div><h2>Bonjour '+esc((D.qui&&D.qui.prenom)||'Gwen et Fred')+'</h2>';
+  h+='<div class="entete-graphe" style="margin:-6px 0 12px"><span style="color:var(--doux);font-size:14px">Compteurs calculés sur <b>'+P.long+'</b> · du '+dateFr(debP)+' au '+dateFr(finP)+'</span><div class="onglets" id="periodeAcc">'+Object.keys(PERIODES).map(function(k){return '<button data-p="'+k+'" class="'+(k===periodeAccueil()?'actif':'')+'">'+PERIODES[k].court+'</button>';}).join('')+'</div></div>';
   h+='<div class="grille g4">'+
-    '<div class="carte compteur clic" onclick="aller(\'evolution\')"><div id="j1"></div><div class="titre">Ce qui reste après les dépenses</div><div class="sous">sur les 12 derniers mois : '+eur(rev-dep)+' sur '+eur(rev)+' de rentrées</div></div>'+
-    '<div class="carte compteur clic" onclick="aller(\'charges\')"><div id="j2"></div><div class="titre">Charges incompressibles</div><div class="sous">part des dépenses des 12 derniers mois ('+eur(inc)+'). Plus c\'est bas, plus on a de marge.</div></div>'+
+    '<div class="carte compteur clic" onclick="aller(\'evolution\')"><div id="j1"></div><div class="titre">Ce qui reste après les dépenses</div><div class="sous">sur '+P.long+' : '+eur(pRev-pDep)+' sur '+eur(pRev)+' de rentrées</div></div>'+
+    '<div class="carte compteur clic" onclick="aller(\'charges\')"><div id="j2"></div><div class="titre">Charges incompressibles</div><div class="sous">part des dépenses sur '+P.long+' ('+eur(pInc)+' sur '+eur(pDep)+'). Plus c\'est bas, plus on a de marge.</div></div>'+
     '<div class="carte compteur clic" onclick="aller(\'operations\',{mois:\''+moisCourant+'\'})"><div id="j3"></div><div class="titre">Dépenses de '+MOIS_LONG[+moisCourant.slice(5)-1]+'</div><div class="sous">'+eur(pMc.dep)+' contre '+eur(moyDep)+' en moyenne par mois'+(moisCourant===auj.toISOString().slice(0,7)?' (mois en cours, au '+jour+')':'')+'</div></div>'+
-    '<div class="carte compteur clic" onclick="aller(\'evolution\')"><div id="j4"></div><div class="titre">Rentrées / dépenses</div><div class="sous">100 % = équilibre. Au-dessus, la trésorerie monte ; en dessous, elle baisse.</div></div>'+
+    '<div class="carte compteur clic" onclick="aller(\'evolution\')"><div id="j4"></div><div class="titre">Rentrées / dépenses</div><div class="sous">sur '+P.long+' · 100 % = équilibre. Au-dessus, la trésorerie monte ; en dessous, elle baisse.</div></div>'+
   '</div>';
   // Graphique principal 36 mois
   h+='<h4>Rentrées, dépenses et solde <span>les 3 dernières années, mois par mois · survolez la courbe pour le détail</span></h4><div class="carte"><div class="entete-graphe"><div class="legende" id="leg1"></div><div class="onglets" id="vue1"><button data-v="mois" class="actif">Mois par mois</button><button data-v="cumul">Argent sur le compte</button></div></div><div id="g1"></div></div>';
@@ -466,9 +474,10 @@ RENDUS.accueil = function(){
   '</div>';
   el('page').innerHTML=h;
   jauge(el('j1'), epargne/0.2, Math.round(epargne*100), '%');
-  jauge(el('j2'), 1-(dep?inc/dep:0), Math.round(dep?inc/dep*100:0), '%');
+  jauge(el('j2'), 1-(pDep?pInc/pDep:0), Math.round(pDep?pInc/pDep*100:0), '%');
   var rDep=moyDep?pMc.dep/moyDep:0; jauge(el('j3'), 1.5-rDep, Math.round(rDep*100), '%');
-  var cou=dep?rev/dep:0; jauge(el('j4'), (cou-0.8)/0.4, Math.round(cou*100), '%');
+  var cou=pDep?pRev/pDep:0; jauge(el('j4'), (cou-0.8)/0.4, Math.round(cou*100), '%');
+  el('periodeAcc').querySelectorAll('button').forEach(function(b){ b.onclick=function(){ try{ localStorage.setItem('fg_periode', b.getAttribute('data-p')); }catch(e){} RENDUS.accueil(); }; });
   // Graphique principal
   var m36=derniersMois(36), vue='mois', caches={};
   function dessine(){
