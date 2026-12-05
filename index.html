@@ -10,7 +10,7 @@
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fred & Gwen — Maison</title>
+<title>Gwen & Fred — Maison</title>
 <style>
   :root{
     --fond:#f6f1ea; --carte:#fff; --encre:#1f2a44; --doux:#5b6478; --pale:#8a91a2; --trait:#ebe5dc;
@@ -153,11 +153,33 @@
   #ecranPublic > *{position:relative}
   #ecranPublic .titre-maison{color:#fff;font-size:clamp(30px,5vw,54px);font-weight:800;letter-spacing:-.01em;text-shadow:0 3px 18px rgba(0,0,0,.45);margin:0;text-align:center}
   /* Encadré en verre : sombre par défaut, clair avec ?verre=clair */
-  #ecranPublic .boite{background:rgba(18,24,36,.30);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(255,255,255,.22);border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.25);padding:28px 40px;text-align:center;max-width:420px;color:#fff}
+  #ecranPublic .boite{margin-top:4vh;background:rgba(18,24,36,.24);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:0;border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.25);padding:28px 40px;text-align:center;max-width:420px;color:#fff}
   #ecranPublic .boite h2{margin:0 0 4px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.35)}
   #ecranPublic .boite p{color:rgba(255,255,255,.88);font-size:14px;margin:14px 0 0;text-shadow:0 1px 6px rgba(0,0,0,.4)}
-  #ecranPublic.verre-clair .boite{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.45)}
+  #ecranPublic.verre-clair .boite{background:rgba(255,255,255,.20)}
   #ecranPublic .bouton-google{box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  .docs-barre{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  .docs-barre .onglets button{white-space:nowrap}
+  .docs-barre .deco{margin-left:auto}
+  .docs-corps{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px}
+  .docs-sommaire{max-height:70vh;overflow:auto;border-right:1px solid var(--trait);padding-right:12px;font-size:13.5px}
+  .docs-sommaire a{display:block;padding:5px 8px;border-radius:8px;color:var(--doux);cursor:pointer;text-decoration:none;line-height:1.35}
+  .docs-sommaire a:hover{background:#f4f0ea;color:var(--encre)}
+  .docs-sommaire a.n2{font-weight:700;color:var(--encre);margin-top:6px}
+  .docs-sommaire a.n3{padding-left:16px}
+  .doc{max-height:70vh;overflow:auto;padding-right:10px;font-size:14.5px;line-height:1.6}
+  .doc h1{font-size:24px;margin:0 0 12px} .doc h2{font-size:20px;margin:26px 0 10px;padding-top:8px;border-top:1px solid var(--trait)} .doc h3{font-size:16.5px;margin:20px 0 8px} .doc h4{font-size:15px;margin:16px 0 6px;display:block}
+  .doc p{margin:8px 0} .doc ul,.doc ol{margin:6px 0;padding-left:24px} .doc li{margin:3px 0}
+  .doc li.tache{list-style:none;margin-left:-20px}
+  .doc code{background:#f4f0ea;border-radius:5px;padding:1px 5px;font-size:13px}
+  .doc pre{background:#1f2a44;color:#f2f2f2;border-radius:10px;padding:12px 14px;overflow:auto;font-size:12.5px} .doc pre code{background:none;padding:0;color:inherit}
+  .doc blockquote{margin:10px 0;padding:6px 14px;border-left:4px solid var(--orange);background:var(--orange-pale);border-radius:0 10px 10px 0}
+  .doc table{border-collapse:collapse;margin:10px 0;font-size:13.5px} .doc th,.doc td{border:1px solid var(--trait);padding:6px 9px;text-align:left;vertical-align:top}
+  .doc th{background:#f8f5f0}
+  .doc hr{border:0;border-top:1px solid var(--trait);margin:18px 0}
+  .doc a{color:var(--bleu)}
+  .doc mark{background:#fde6c8}
+  @media (max-width:1100px){.docs-corps{grid-template-columns:1fr}.docs-sommaire{display:none}}
   .admin-badge{display:inline-block;background:#1f2a44;color:#fff;border-radius:8px;padding:2px 8px;font-size:12px;margin-left:8px;vertical-align:middle}
   .connexion .boite{background:#fff;border:1px solid var(--trait);border-radius:20px;box-shadow:var(--ombre);padding:40px 46px;text-align:center;max-width:440px}
   .connexion h2{margin:0 0 8px}
@@ -173,7 +195,7 @@
 <body>
 <div class="appli">
   <header>
-    <h1>Maison Fred &amp; Gwen</h1>
+    <h1>Maison Gwen &amp; Fred</h1>
     <div class="recherche" id="recherche"><div class="champ"><button class="rond" id="btnCherche" title="Rechercher (touche /)" aria-label="Rechercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button><input id="champCherche" placeholder="Rechercher une opération, un commerçant, un montant, un mois…" autocomplete="off"></div><div class="resultats" id="resultats"></div></div>
     <div class="puces" id="puces"></div>
     <div class="profil" id="profil"></div>
@@ -191,14 +213,16 @@ window.google = { script: {
   run: (function(){
     function appel(ok, ko){ return { withSuccessHandler: function(f){ return appel(f, ko); },
       withFailureHandler: function(f){ return appel(ok, f); },
-      getDonnees: function(jeton, nonce, info){
-        fetch(CONFIG.api, { method:'POST', redirect:'follow', credentials:'omit',
-          headers:{'Content-Type':'text/plain;charset=utf-8'},
-          body: JSON.stringify({ fn:'getDonnees', args:[jeton, nonce, info] }) })
-        .then(function(r){ return r.json(); })
-        .then(function(r){ if(r.ok){ ok && ok(r.data); } else { ko && ko(new Error(r.error)); } })
-        .catch(function(e){ ko && ko(new Error('Connexion au classeur impossible (' + e.message + ')')); });
-      } }; }
+      getDonnees: function(jeton, nonce, info){ envoyer('getDonnees', [jeton, nonce, info], ok, ko); },
+      getDocuments: function(jeton){ envoyer('getDocuments', [jeton], ok, ko); } }; }
+    function envoyer(fn, args, ok, ko){
+      fetch(CONFIG.api, { method:'POST', redirect:'follow', credentials:'omit',
+        headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body: JSON.stringify({ fn:fn, args:args }) })
+      .then(function(r){ return r.json(); })
+      .then(function(r){ if(r.ok){ ok && ok(r.data); } else { ko && ko(new Error(r.error)); } })
+      .catch(function(e){ ko && ko(new Error('Connexion au classeur impossible (' + e.message + ')')); });
+    }
     return appel(null, null);
   })(),
   url: { getLocation: function(cb){ cb({ hash: location.hash.replace(/^#/, ''), parameter: {} }); } },
@@ -416,7 +440,7 @@ RENDUS.accueil = function(){
   var precedents=D.mois.slice(-13,-1), moyDep=precedents.length?somme(precedents,function(k){return D.parMois[k].dep;})/precedents.length:0;
   var epargne=rev>0?(rev-dep)/rev:0;
   var auj=new Date(), jour=auj.getDate();
-  var h='<div class="surtitre">Aujourd\'hui · '+auj.getDate()+' '+MOIS_LONG[auj.getMonth()]+' '+auj.getFullYear()+'</div><h2>Bonjour '+esc((D.qui&&D.qui.prenom)||'Fred et Gwen')+'</h2>';
+  var h='<div class="surtitre">Aujourd\'hui · '+auj.getDate()+' '+MOIS_LONG[auj.getMonth()]+' '+auj.getFullYear()+'</div><h2>Bonjour '+esc((D.qui&&D.qui.prenom)||'Gwen et Fred')+'</h2>';
   h+='<div class="grille g4">'+
     '<div class="carte compteur clic" onclick="aller(\'evolution\')"><div id="j1"></div><div class="titre">Ce qui reste après les dépenses</div><div class="sous">sur les 12 derniers mois : '+eur(rev-dep)+' sur '+eur(rev)+' de rentrées</div></div>'+
     '<div class="carte compteur clic" onclick="aller(\'charges\')"><div id="j2"></div><div class="titre">Charges incompressibles</div><div class="sous">part des dépenses des 12 derniers mois ('+eur(inc)+'). Plus c\'est bas, plus on a de marge.</div></div>'+
@@ -649,8 +673,74 @@ RENDUS.admin = function(){
   h+='<h4>Imports des exports CIC <span>chaque passage de l\'outil de fusion</span></h4><div class="carte"><div class="defile" style="max-height:360px"><table><tr><th>Date</th><th>Fichier exporté du CIC</th><th class="n">Opérations lues</th><th class="n">Nouvelles</th><th class="n">Paiements carte</th><th>Solde CIC</th></tr>'+
     (I.length?I.slice().reverse().map(function(x){return '<tr><td>'+esc(x.date)+'</td><td>'+esc(x.fichier)+'</td><td class="n">'+esc(x.lues)+'</td><td class="n">'+esc(x.nouvelles)+'</td><td class="n">'+esc(x.cartes)+'</td><td>'+esc(x.solde||'')+'</td></tr>';}).join(''):'<tr><td colspan="6" class="vide">L\'historique des imports apparaîtra après la prochaine mise à jour mensuelle avec l\'outil de fusion.</td></tr>')+'</table></div></div>';
   h+='<h4>Le classeur <span>onglet Infos de historique_cic</span></h4><div class="carte"><table>'+Object.keys(inf).map(function(k){return '<tr><td style="width:220px"><b>'+esc(k)+'</b></td><td>'+esc(inf[k])+'</td></tr>';}).join('')+'<tr><td><b>Lu par le site</b></td><td>'+esc(D.lu)+'</td></tr>'+(D.classeur?'<tr><td><b>Ouvrir</b></td><td><a href="'+esc(D.classeur)+'" target="_blank" rel="noopener">le classeur dans Google Sheets</a></td></tr>':'')+'</table></div>';
+  h+='<h4 id="titreDocs">Documents du projet <span>doctrine, journal des demandes et des actions, mode d\'emploi · gardés dans le script, jamais sur GitHub</span></h4><div class="carte" id="docs"><div class="vide">Chargement des documents…</div></div>';
   el('page').innerHTML=h;
+  chargerDocuments(dessinerDocs);
 };
+
+/* ====================== DOCUMENTS DU PROJET (Fred seulement) ====================== */
+var DOCS=null, docCourant=0, docsEnCours=false, docsAttente=[];
+function chargerDocuments(suite){
+  if(DOCS){ suite && suite(); return; }
+  if(suite) docsAttente.push(suite);
+  if(docsEnCours) return; docsEnCours=true;
+  var fini=function(){ docsEnCours=false; var a=docsAttente; docsAttente=[]; a.forEach(function(f){ f(); }); };
+  google.script.run.withSuccessHandler(function(r){ DOCS=r||{docs:[]}; fini(); })
+    .withFailureHandler(function(e){ var b=el('docs'); if(b) b.innerHTML='<div class="vide">Documents indisponibles : '+esc(e&&e.message||e)+'</div>'; docsEnCours=false; docsAttente=[]; })
+    .getDocuments(lire(CLE_SESSION)||null);
+}
+function idTitre(t,i){ return 'doc-t'+i; }
+function enLigne(t){
+  t=esc(t);
+  t=t.replace(/`([^`]+)`/g,function(m,c){ return '<code>'+c+'</code>'; });
+  t=t.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1<i>$2</i>');
+  t=t.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  t=t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,'$1');
+  t=t.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g,'$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+  return t;
+}
+function mdEnHtml(md){
+  var L=md.replace(/\r/g,'').split('\n'), h='', i=0, titres=[], nT=0;
+  function ferme(){}
+  while(i<L.length){
+    var l=L[i];
+    if(/^```/.test(l)){ var c=[]; i++; while(i<L.length && !/^```/.test(L[i])){ c.push(L[i]); i++; } i++; h+='<pre><code>'+esc(c.join('\n'))+'</code></pre>'; continue; }
+    var m=l.match(/^(#{1,4})\s+(.*)$/);
+    if(m){ var n=m[1].length, id='doc-t'+(nT++); titres.push({n:n,t:m[2].replace(/[*`]/g,''),id:id}); h+='<h'+n+' id="'+id+'">'+enLigne(m[2])+'</h'+n+'>'; i++; continue; }
+    if(/^\s*(-{3,}|\*{3,})\s*$/.test(l)){ h+='<hr>'; i++; continue; }
+    if(/^\s*\|/.test(l)){ var rows=[]; while(i<L.length && /^\s*\|/.test(L[i])){ rows.push(L[i]); i++; }
+      var cel=function(r){ return r.trim().replace(/^\||\|$/g,'').split('|').map(function(x){return x.trim();}); };
+      var t='<table>'; rows.forEach(function(r,k){ if(/^\s*\|?\s*:?-{2,}/.test(r)) return; var tag=(k===0&&rows[1]&&/-{2,}/.test(rows[1]))?'th':'td'; t+='<tr>'+cel(r).map(function(x){return '<'+tag+'>'+enLigne(x)+'</'+tag+'>';}).join('')+'</tr>'; });
+      h+=t+'</table>'; continue; }
+    if(/^\s*>/.test(l)){ var q=[]; while(i<L.length && /^\s*>/.test(L[i])){ q.push(L[i].replace(/^\s*>\s?/,'')); i++; } h+='<blockquote>'+q.map(enLigne).join('<br>')+'</blockquote>'; continue; }
+    if(/^\s*([-*]|\d+\.)\s+/.test(l)){ var ord=/^\s*\d+\./.test(l), it=[];
+      while(i<L.length && (/^\s*([-*]|\d+\.)\s+/.test(L[i]) || (/^\s{2,}\S/.test(L[i]) && it.length))){
+        if(/^\s*([-*]|\d+\.)\s+/.test(L[i])){ var prof=(L[i].match(/^\s*/)[0].length>=2); it.push({t:L[i].replace(/^\s*([-*]|\d+\.)\s+/,''),p:prof}); } else it[it.length-1].t+=' '+L[i].trim(); i++; }
+      h+=(ord?'<ol>':'<ul>')+it.map(function(x){ var tt=x.t, cls=x.p?' style="margin-left:18px"':''; var c=tt.match(/^\[( |x)\]\s*(.*)$/i);
+        if(c) return '<li class="tache"'+cls+'>'+(c[1].trim()?'✅ ':'⬜ ')+enLigne(c[2])+'</li>'; return '<li'+cls+'>'+enLigne(tt)+'</li>'; }).join('')+(ord?'</ol>':'</ul>'); continue; }
+    if(!l.trim()){ i++; continue; }
+    var p=[]; while(i<L.length && L[i].trim() && !/^(#{1,4}\s|```|\s*\||\s*>|\s*([-*]|\d+\.)\s+)/.test(L[i])){ p.push(L[i]); i++; }
+    if(!p.length){ p.push(l); i++; }
+    h+='<p>'+p.map(enLigne).join('<br>')+'</p>';
+  }
+  return {html:h, titres:titres};
+}
+function dessinerDocs(aChercher){
+  var b=el('docs'); if(!b || !DOCS) return;
+  var L=DOCS.docs||[]; if(!L.length){ b.innerHTML='<div class="vide">Aucun document dans le script pour l\'instant.</div>'; return; }
+  if(docCourant>=L.length) docCourant=0;
+  var d=L[docCourant], r=mdEnHtml(d.md);
+  b.innerHTML='<div class="docs-barre"><div class="onglets" id="ongletsDocs">'+L.map(function(x,i){return '<button data-d="'+i+'" class="'+(i===docCourant?'actif':'')+'">'+esc(x.titre)+'</button>';}).join('')+'</div>'+
+    '<span style="color:var(--doux);font-size:13px">copie du '+esc(DOCS.maj||'')+'</span><button class="deco" id="telechargerDoc">Télécharger ('+esc(d.fichier)+')</button></div>'+
+    '<div class="docs-corps"><div class="docs-sommaire">'+r.titres.filter(function(t){return t.n<=3;}).map(function(t){return '<a class="n'+t.n+'" data-id="'+t.id+'">'+esc(t.t)+'</a>';}).join('')+'</div><div class="doc" id="docTexte">'+r.html+'</div></div>';
+  b.querySelectorAll('#ongletsDocs button').forEach(function(x){ x.onclick=function(){ docCourant=+x.getAttribute('data-d'); dessinerDocs(); }; });
+  b.querySelectorAll('.docs-sommaire a').forEach(function(a){ a.onclick=function(){ var c=el(a.getAttribute('data-id')), z=el('docTexte'); if(c&&z) z.scrollTop=c.offsetTop-z.offsetTop-6; }; });
+  el('telechargerDoc').onclick=function(){ var u=URL.createObjectURL(new Blob([d.md],{type:'text/markdown;charset=utf-8'})), a=document.createElement('a'); a.href=u; a.download=d.fichier; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(u);},2000); };
+  if(aChercher){ var z=el('docTexte'), mots=sansAccent(aChercher).split(/\s+/).filter(Boolean);
+    var cible=null; z.querySelectorAll('p,li,td,h1,h2,h3,h4,blockquote').forEach(function(e){ if(!cible && mots.every(function(m){return sansAccent(e.textContent).indexOf(m)>=0;})) cible=e; });
+    if(cible){ cible.innerHTML=surligner(cible.textContent,mots); z.scrollTop=cible.offsetTop-z.offsetTop-40; el('titreDocs').scrollIntoView({block:'start'}); } }
+}
+function ouvrirDocument(i, q){ docCourant=i; aller('admin'); chargerDocuments(function(){ dessinerDocs(q); }); }
 
 RENDUS.aide = function(){
   var h='<div class="surtitre">Aide</div><h2>Comment ça marche</h2><div class="grille g2">';
@@ -682,13 +772,13 @@ function ecranConnexion(message){
   D=null; el('puces').innerHTML=''; el('nav').innerHTML=''; el('page').innerHTML=''; el('profil').innerHTML=''; fermerRecherche(); el('champCherche').value='';
   var ep=el('ecranPublic');
   ep.style.backgroundImage='url("'+(c.fond||'https://aerocontact-group.github.io/maison/fond.jpg')+'")';
-  ep.innerHTML='<h1 class="titre-maison">Maison Fred &amp; Gwen</h1><div class="boite"><h2>Accès réservé</h2>'+
+  ep.innerHTML='<h1 class="titre-maison">Maison Gwen &amp; Fred</h1><div class="boite"><h2>Accès réservé</h2>'+
     (c.clientId&&c.clientId!=='A_REMPLIR'?'<a class="bouton-google" href="'+esc(url)+'" target="_top"><span>G</span>Se connecter avec Google</a>':'<p><b>Connexion pas encore configurée.</b></p>')+
     '<p>'+(message?esc(message):'Réservé aux personnes autorisées.')+'</p></div>';
   ep.classList.toggle('verre-clair', /[?&]verre=clair/.test(location.search));
   document.body.classList.add('connexion-plein');
 }
-function deconnecter(){ oublier(); ecranConnexion('Vous êtes déconnecté. Les chiffres gardés sur cet appareil ont été effacés.'); }
+function deconnecter(){ DOCS=null; oublier(); ecranConnexion('Vous êtes déconnecté. Les chiffres gardés sur cet appareil ont été effacés.'); }
 
 function ajouterPucesPersonne(brut, enCours){
   if(enCours) el('puces').innerHTML+='<span class="puce" id="actu">↻ Actualisation…</span>';
@@ -763,6 +853,13 @@ function chercherPartout(q){
     Object.keys(D.admin.infos||{}).forEach(function(k){ if(trouve(k+' '+D.admin.infos[k])) ad.push({ico:'ℹ️',c:'#e8eaf0',t:k,s:D.admin.infos[k],go:function(){aller('admin');}}); });
     (D.admin.imports||[]).forEach(function(i){ if(trouve(i.date+' '+i.fichier+' import')) ad.push({ico:'📥',c:'#e8eaf0',t:'Import du '+i.date,s:i.fichier+' · '+i.nouvelles+' nouvelles',go:function(){aller('admin');}}); });
     if(ad.length) R.push({titre:'Administration',total:ad.length,tout:function(){aller('admin');},items:ad.slice(0,5)});
+    if(DOCS){ var dc=[];
+      (DOCS.docs||[]).forEach(function(d,di){ var sec=d.titre;
+        d.md.split('\n').forEach(function(l){ var mt=l.match(/^#{1,4}\s+(.*)/); if(mt){ sec=mt[1].replace(/[*`]/g,''); }
+          var propre=l.replace(/[#*`>|]/g,' ').replace(/\[( |x)\]/gi,'').replace(/\s+/g,' ').trim();
+          if(propre.length>2 && trouve(propre)) dc.push({ico:'📄',c:'#fdeedd',t:propre.length>140?propre.slice(0,140)+'…':propre,s:d.titre+' · '+sec,go:function(){ ouvrirDocument(di,q); }}); }); });
+      if(dc.length) R.push({titre:'Documents du projet',total:dc.length,tout:function(){ ouvrirDocument(0,q); },items:dc.slice(0,6)});
+    }
   }
   return {mots:mots, groupes:R};
 }
@@ -789,7 +886,7 @@ function installerRecherche(){
   var r=el('recherche'), c=el('champCherche');
   r.addEventListener('click',function(e){ e.stopPropagation(); fermerProfil(); });
   el('btnCherche').onclick=function(){ ouvrirRecherche(); };
-  c.addEventListener('focus',function(){ r.classList.add('ouverte'); });
+  c.addEventListener('focus',function(){ r.classList.add('ouverte'); if(D && D.admin && !DOCS) chargerDocuments(function(){ if(c.value.trim().length>=2) afficherRecherche(); }); });
   var minuterie; c.oninput=function(){ clearTimeout(minuterie); minuterie=setTimeout(afficherRecherche,120); };
   c.onkeydown=function(e){
     var lignes=el('resultats').querySelectorAll('.r');
