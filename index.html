@@ -309,7 +309,7 @@ function preparer(brut){
   } else sc=null;
   var annees=[]; mois.forEach(function(k){var y=k.slice(0,4); if(annees.indexOf(y)<0)annees.push(y);});
   var categories=[]; ops.forEach(function(o){ if(categories.indexOf(o.c)<0)categories.push(o.c); }); categories.sort();
-  D = {ops:ops, cartes:cartes, mois:mois, parMois:parMois, annees:annees, categories:categories, lu:brut.lu, classeur:brut.classeur, demo:brut.demo, soldeCompte:sc, majLe:brut.majLe||'', qui:brut.qui||null, admin:brut.admin||null};
+  D = {ops:ops, cartes:cartes, mois:mois, parMois:parMois, annees:annees, categories:categories, lu:brut.lu, classeur:brut.classeur, demo:brut.demo, soldeCompte:sc, majLe:brut.majLe||'', dureeAppel:brut.dureeAppel||0, qui:brut.qui||null, admin:brut.admin||null};
 }
 
 var PERIODES={ '30j':{jours:30,court:'30 jours',long:'les 30 derniers jours'}, '3m':{jours:91,court:'3 mois',long:'les 3 derniers mois'}, '12m':{jours:365,court:'12 mois',long:'les 12 derniers mois'} };
@@ -682,6 +682,10 @@ RENDUS.admin = function(){
   h+='<h4>Imports des exports CIC <span>chaque passage de l\'outil de fusion</span></h4><div class="carte"><div class="defile" style="max-height:360px"><table><tr><th>Date</th><th>Fichier exporté du CIC</th><th class="n">Opérations lues</th><th class="n">Nouvelles</th><th class="n">Paiements carte</th><th>Solde CIC</th></tr>'+
     (I.length?I.slice().reverse().map(function(x){return '<tr><td>'+esc(x.date)+'</td><td>'+esc(x.fichier)+'</td><td class="n">'+esc(x.lues)+'</td><td class="n">'+esc(x.nouvelles)+'</td><td class="n">'+esc(x.cartes)+'</td><td>'+esc(x.solde||'')+'</td></tr>';}).join(''):'<tr><td colspan="6" class="vide">L\'historique des imports apparaîtra après la prochaine mise à jour mensuelle avec l\'outil de fusion.</td></tr>')+'</table></div></div>';
   h+='<h4>Le classeur <span>onglet Infos de historique_cic</span></h4><div class="carte"><table>'+Object.keys(inf).map(function(k){return '<tr><td style="width:220px"><b>'+esc(k)+'</b></td><td>'+esc(inf[k])+'</td></tr>';}).join('')+'<tr><td><b>Lu par le site</b></td><td>'+esc(D.lu)+'</td></tr>'+(D.classeur?'<tr><td><b>Ouvrir</b></td><td><a href="'+esc(D.classeur)+'" target="_blank" rel="noopener">le classeur dans Google Sheets</a></td></tr>':'')+'</table></div>';
+  var pf=A.perf; if(pf){ var ms=function(v){ return v==null?'—':(v>=1000?(v/1000).toFixed(1).replace('.',',')+' s':v+' ms'); };
+    h+='<h4>Vitesse <span>dernier chargement des chiffres · temps passés côté serveur Google</span></h4><div class="carte"><table>'+
+      [['Aller-retour complet (vu par la page)',ms(D.dureeAppel)],['Total côté serveur',ms(pf.total)],['Vérification de la connexion',ms(pf.verification)],['Ouverture du classeur',ms(pf.ouverture)],['Écriture du journal',ms(pf.journal)],['Lecture des opérations'+(pf.cache?' (mémoire du script)':' (classeur relu)'),ms(pf.lecture)],['Données d\'administration',ms(pf.administration)]]
+      .map(function(r){return '<tr><td style="width:320px">'+r[0]+'</td><td><b>'+r[1]+'</b></td></tr>';}).join('')+'</table></div>'; }
   h+='<h4 id="titreDocs">Documents du projet <span>doctrine, journal des demandes et des actions, mode d\'emploi · gardés dans le script, jamais sur GitHub</span></h4><div class="carte" id="docs"><div class="vide">Chargement des documents…</div></div>';
   el('page').innerHTML=h;
   chargerDocuments(dessinerDocs);
@@ -772,7 +776,7 @@ function appareil(){ var u=navigator.userAgent||'', os=/iPhone/.test(u)?'iPhone'
   var nav=/Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'Navigateur'; return os+' · '+nav; }
 function oublier(){ stocker(CLE_JETON,null); stocker(CLE_SESSION,null); stocker(CLE_CACHE,null); }
 
-function ecranConnexion(message){
+function ecranConnexion(message, proposerEffacer){
   var c=window.CONFIG||{};
   var nonce=Math.random().toString(36).slice(2)+Date.now().toString(36); stocker(CLE_NONCE,nonce);
   var url='https://accounts.google.com/o/oauth2/v2/auth?'+[
@@ -783,11 +787,16 @@ function ecranConnexion(message){
   ep.style.backgroundImage='url("'+(c.fond||'https://aerocontact-group.github.io/maison/fond.jpg')+'")';
   ep.innerHTML='<h1 class="titre-maison">Maison Gwen &amp; Fred</h1><div class="boite"><h2>Accès réservé</h2>'+
     (c.clientId&&c.clientId!=='A_REMPLIR'?'<a class="bouton-google" href="'+esc(url)+'" target="_top"><span>G</span>Se connecter avec Google</a>':'<p><b>Connexion pas encore configurée.</b></p>')+
-    '<p>'+(message?esc(message):'Réservé aux personnes autorisées.')+'</p></div>';
+    '<p>'+(message?esc(message):'Réservé aux personnes autorisées.')+'</p>'+
+    (proposerEffacer && lire(CLE_CACHE)?'<p style="font-size:12.5px;margin-top:8px">Les chiffres restent gardés sur cet appareil pour un affichage immédiat. <a href="#" onclick="effacerAppareil();return false" style="color:#fff;text-decoration:underline">Les effacer aussi</a></p>':'')+'</div>';
   ep.classList.toggle('verre-clair', /[?&]verre=clair/.test(location.search));
   document.body.classList.add('connexion-plein');
 }
-function deconnecter(){ DOCS=null; oublier(); ecranConnexion('Vous êtes déconnecté. Les chiffres gardés sur cet appareil ont été effacés.'); }
+// Déconnexion : la connexion est oubliée, mais les chiffres restent sur l'appareil (cachés)
+// pour s'afficher tout de suite à la prochaine connexion de la même personne. Lien pour les effacer aussi.
+function deconnecter(){ DOCS=null; stocker(CLE_JETON,null); stocker(CLE_SESSION,null); ecranConnexion('Vous êtes déconnecté.', true); }
+function effacerAppareil(){ oublier(); ecranConnexion('Les chiffres gardés sur cet appareil ont été effacés.'); }
+function emailJeton(j){ try{ return String(JSON.parse(decodeURIComponent(escape(atob(j.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))))).email||'').toLowerCase(); }catch(e){ return ''; } }
 
 function ajouterPucesPersonne(brut, enCours){
   if(enCours) el('puces').innerHTML+='<span class="puce" id="actu">↻ Actualisation…</span>';
@@ -928,9 +937,11 @@ function erreur(e){
   if(D){ var a=el('actu'); if(a){ a.textContent='⚠ Actualisation impossible : chiffres de la dernière visite'; a.title=m; } return; }
   el('page').innerHTML='<div class="chargement"><div style="text-align:center;max-width:520px"><b>Impossible de lire le classeur.</b><br><span style="font-size:14px">'+esc(m)+'</span></div></div>';
 }
+var debutAppel=0, dureeAppel=0;
 function charger(jeton, discret){
-  if(!discret) el('page').innerHTML='<div class="chargement">Chargement des comptes…</div>';
-  google.script.run.withSuccessHandler(recu).withFailureHandler(erreur).getDonnees(jeton||null, lire(CLE_NONCE), {appareil: appareil()});
+  if(!discret) el('page').innerHTML='<div class="chargement">Chargement des comptes… <small style="display:block;color:var(--pale);margin-top:6px">première ouverture sur cet appareil : quelques secondes</small></div>';
+  debutAppel=Date.now();
+  google.script.run.withSuccessHandler(function(b){ dureeAppel=Date.now()-debutAppel; if(b){ b.dureeAppel=dureeAppel; } recu(b); }).withFailureHandler(erreur).getDonnees(jeton||null, lire(CLE_NONCE), {appareil: appareil()});
 }
 
 function lancer(){
@@ -953,7 +964,9 @@ function lancer(){
     var j=lire(CLE_JETON), s=lire(CLE_SESSION), cache=null;
     try{ cache=JSON.parse(lire(CLE_CACHE)||'null'); }catch(e){}
     if(j && jetonValide(j)){
-      // Retour de Google : on affiche tout de suite les chiffres de la dernière visite s'il y en a, puis on actualise.
+      // Retour de Google : si les chiffres gardés sont ceux de la même personne, on les affiche tout de suite, puis on actualise.
+      var memePersonne = cache && cache.qui && cache.qui.email && cache.qui.email.toLowerCase()===emailJeton(j);
+      if(cache && !memePersonne){ stocker(CLE_CACHE,null); cache=null; }
       if(cache){ demarrer(cache, true); charger(j, true); } else charger(j);
     } else if(s && sessionValide(s)){
       if(cache){ demarrer(cache, true); charger(s, true); } else charger(s);
