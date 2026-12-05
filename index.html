@@ -94,9 +94,14 @@
   .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
   .g5{grid-template-columns:repeat(5,minmax(0,1fr))}
   .carte{background:var(--carte);border:1px solid var(--trait);border-radius:var(--rayon);box-shadow:var(--ombre);padding:18px 20px}
-  .carte.clic{cursor:pointer;transition:transform .12s}
-  .carte.clic:hover{transform:translateY(-2px)}
-  .compteur{text-align:center;padding:22px 18px}
+  .carte.clic{cursor:pointer;transition:box-shadow .15s,border-color .15s}
+  .carte.clic:hover{border-color:#e0d6c8;box-shadow:0 2px 4px rgba(31,42,68,.06),0 8px 22px rgba(31,42,68,.08)}
+  .compteur{text-align:center;padding:20px 18px 18px;position:relative}
+  .compteur .bref{color:var(--doux);font-size:13.5px;margin-top:3px}
+  .compteur .aide{display:none;position:absolute;left:8px;right:8px;top:calc(100% + 8px);background:#fff;color:var(--encre);border:1px solid var(--trait);border-radius:14px;box-shadow:0 14px 36px rgba(31,42,68,.16);padding:12px 14px;font-size:14px;line-height:1.5;text-align:left;z-index:30;cursor:default}
+  .compteur .aide::before{content:"";position:absolute;top:-7px;left:50%;margin-left:-6px;width:12px;height:12px;background:#fff;border-left:1px solid var(--trait);border-top:1px solid var(--trait);transform:rotate(45deg)}
+  .compteur:hover .aide{display:block;animation:apparait .15s ease}
+  .compteur .aide b{font-weight:700}
   .compteur .titre{font-weight:700;font-size:16.5px;margin-top:4px}
   .compteur .sous{color:var(--doux);font-size:13.5px;margin-top:4px}
   .chiffre{font-size:30px;font-weight:700;letter-spacing:-.01em}
@@ -394,8 +399,13 @@ function jauge(cible, f, texte, unite){ // f entre 0 et 1, du rouge (0) au vert 
 
 // Compteur lisible : l'arc est rempli selon « part » (0 à 1) ; vert = bon, orange = à surveiller, rouge = mauvais.
 var TONS={ bon:{arc:'#3fa564',txt:'#2f8a50'}, moyen:{arc:'#eda13a',txt:'#1f2a44'}, mauvais:{arc:'#e0566b',txt:'#d43f55'} };
+// Couleur nuancée selon une note de 0 (mauvais, rouge rosé) à 1 (bon, vert), en passant par l'orange.
+function couleurNote(n){ n=Math.max(0,Math.min(1,isFinite(n)?n:0));
+  var A=[[224,86,107],[237,161,58],[63,165,100]], i=n<0.5?0:1, t=n<0.5?n/0.5:(n-0.5)/0.5;
+  var c=A[i].map(function(v,k){ return Math.round(v+(A[i+1][k]-v)*t); }); return 'rgb('+c.join(',')+')'; }
 function compteur(cible, part, texte, unite, ton){
-  part=Math.max(0,Math.min(1,isFinite(part)?part:0)); var T=TONS[ton]||TONS.moyen, W=170,H=100,c=85,R=70,ep=17;
+  part=Math.max(0,Math.min(1,isFinite(part)?part:0)); var W=170,H=100,c=85,R=70,ep=17;
+  var T=(typeof ton==='number')?{arc:couleurNote(ton),txt:couleurNote(ton)}:(TONS[ton]||TONS.moyen);
   function arc(a0,a1,col){ var p0=Math.PI*(1-a0), p1=Math.PI*(1-a1); return '<path d="M'+(c+R*Math.cos(p0))+','+(90-R*Math.sin(p0))+' A'+R+','+R+' 0 0 1 '+(c+R*Math.cos(p1))+','+(90-R*Math.sin(p1))+'" stroke="'+col+'" stroke-width="'+ep+'" fill="none" stroke-linecap="butt"/>'; }
   var taille=String(texte).length>6?24:31;
   var s='<svg viewBox="0 0 '+W+' '+H+'" style="width:190px;height:112px;margin:0 auto">'+arc(0,0.9999,'#eceef2');
@@ -458,15 +468,33 @@ RENDUS.accueil = function(){
   var debP=P.jours?new Date(new Date(finP+'T12:00:00').getTime()-(P.jours-1)*86400000).toISOString().slice(0,10):finP.slice(0,8)+'01';
   var oP=D.ops.filter(function(o){return o.d>=debP && o.d<=finP;});
   var pRev=somme(oP,function(o){return o.cre;}), pDep=somme(oP,function(o){return o.deb;}), pInc=somme(oP,function(o){return o.nature==='Incompressible'?o.deb:0;});
-  var reste=pRev-pDep, partInc=pDep?pInc/pDep:0, rDep=moyDep?pMc.dep/moyDep:0, cou=pDep?pRev/pDep:(pRev>0?1:0);
+  var partInc=pDep?pInc/pDep:0;
+  // « D'habitude » : moyenne des 12 mois complets précédents. Pour « ce mois-ci », on compare à la même date (du 1er au même jour).
+  var mPrec=D.mois.filter(function(k){return k<finP.slice(0,7);}).slice(-12), jourFin=+finP.slice(8,10);
+  function habitude(champ){ if(!mPrec.length) return 0;
+    if(!P.jours) return somme(mPrec,function(k){ return somme(D.ops.filter(function(o){return o.mois===k && +o.d.slice(8,10)<=jourFin;}),function(o){return o[champ];}); })/mPrec.length;
+    return somme(mPrec,function(k){ return somme(D.ops.filter(function(o){return o.mois===k;}),function(o){return o[champ];}); })/mPrec.length*P.jours/30.44; }
+  var habDep=habitude('deb'), habRev=habitude('cre');
+  var moisDep=mPrec.length?somme(mPrec,function(k){return D.parMois[k].dep;})/mPrec.length:0;
+  // Argent sur le compte aujourd'hui : solde CIC + mouvements connus après sa date
+  var sc=D.soldeCompte, surCompte=sc?sc.montant+somme(D.ops.filter(function(o){return o.d>sc.date;}),function(o){return o.cre-o.deb;}):null;
+  var rD=habDep?pDep/habDep:(pDep>0?2:1), rR=habRev?pRev/habRev:1;
+  var moisRev=mPrec.length?somme(mPrec,function(k){return D.parMois[k].rev;})/mPrec.length:0;
+  var nCompte=surCompte==null?0.5:(moisDep?surCompte/moisDep:1), nDep=1-(rD-1)/0.4, nRev=(rR-0.6)/0.4, nInc=(0.9-partInc)/0.4;
+  var aMois=!P.jours, quand=aMois?'au '+jourFin+' du mois':'sur '+P.long;
   var auj=new Date(), jour=auj.getDate();
   var h='<div class="surtitre">Aujourd\'hui · '+auj.getDate()+' '+MOIS_LONG[auj.getMonth()]+' '+auj.getFullYear()+'</div><h2>Bonjour '+esc((D.qui&&D.qui.prenom)||'Gwen et Fred')+'</h2>';
   h+='<div class="entete-graphe" style="margin:-6px 0 12px"><span style="color:var(--doux);font-size:14px">Compteurs calculés sur <b>'+P.long+'</b> · du '+dateFr(debP)+' au '+dateFr(finP)+'</span><div class="onglets" id="periodeAcc">'+Object.keys(PERIODES).map(function(k){return '<button data-p="'+k+'" class="'+(k===periodeAccueil()?'actif':'')+'">'+PERIODES[k].court+'</button>';}).join('')+'</div></div>';
+  function carte(id, aller_, titre, bref, aide){ return '<div class="carte compteur clic" onclick="'+aller_+'"><div id="'+id+'"></div><div class="titre">'+titre+'</div><div class="bref">'+bref+'</div><div class="aide" onclick="event.stopPropagation()">'+aide+'</div></div>'; }
   h+='<div class="grille g4">'+
-    '<div class="carte compteur clic" onclick="aller(\'evolution\')"><div id="j1"></div><div class="titre">Ce qui reste après les dépenses</div><div class="sous">'+eur(pRev)+' rentrés − '+eur(pDep)+' dépensés, sur '+P.long+'</div></div>'+
-    '<div class="carte compteur clic" onclick="aller(\'charges\')"><div id="j2"></div><div class="titre">Charges incompressibles</div><div class="sous">part des dépenses qu\'on ne peut pas réduire (prêt, assurances…) : '+eur(pInc)+' sur '+eur(pDep)+'. Plus c\'est bas, plus on a de marge.</div></div>'+
-    '<div class="carte compteur clic" onclick="aller(\'operations\',{mois:\''+moisCourant+'\'})"><div id="j3"></div><div class="titre">Dépensé en '+MOIS_LONG[+moisCourant.slice(5)-1]+'</div><div class="sous">soit '+Math.round(rDep*100)+' % d\'un mois habituel ('+eur(moyDep)+' en moyenne)'+(moisCourant===auj.toISOString().slice(0,7)?' · mois en cours, au '+jour:'')+'</div></div>'+
-    '<div class="carte compteur clic" onclick="aller(\'evolution\')"><div id="j4"></div><div class="titre">Les rentrées couvrent les dépenses</div><div class="sous">à '+Math.round(cou*100)+' % sur '+P.long+'. 100 % = équilibre ; en dessous, le compte baisse.</div></div>'+
+    carte('j1',"aller('evolution')",'Sur le compte', sc?'au '+dateFr(sc.date>finP?sc.date:finP):'solde inconnu',
+      'L\'argent disponible sur le compte joint aujourd\'hui : <b>'+(surCompte==null?'—':eurSigne(Math.round(surCompte)))+'</b>'+(sc?' (solde donné par le CIC au '+dateFr(sc.date)+', plus les opérations connues depuis).':'.')+'<br>Soit <b>'+(moisDep?(surCompte/moisDep).toFixed(1).replace('.',','):'—')+' mois</b> de dépenses habituelles ('+eur(moisDep)+' par mois).<br><span style="color:var(--doux)">Vert : au moins un mois de dépenses d\'avance. Orange : environ un demi-mois. Rouge : moins, ou à découvert.</span>')+
+    carte('j2',"aller('operations',{mois:'"+moisCourant+"'})",'Dépensé', 'd\'habitude '+eur(habDep)+' '+quand,
+      '<b>'+eur(pDep)+'</b> dépensés '+(aMois?'du 1<sup>er</sup> au '+jourFin+' '+MOIS_LONG[+finP.slice(5,7)-1]:'sur '+P.long)+'.<br>D\'habitude, à ce stade : <b>'+eur(habDep)+'</b> (moyenne des 12 derniers mois)'+(aMois?', sur un mois entier : '+eur(moisDep)+'.':'.')+'<br><span style="color:var(--doux)">En début de mois, le prêt et le relevé carte partent tôt : c\'est la comparaison « à la même date » qui compte. Vert : comme d\'habitude ou moins. Rouge : nettement plus.</span>')+
+    carte('j3',"aller('operations',{periode:'12'})",'Rentré', 'd\'habitude '+eur(habRev)+' '+quand,
+      '<b>'+eur(pRev)+'</b> rentrés '+(aMois?'du 1<sup>er</sup> au '+jourFin:'sur '+P.long)+'.<br>D\'habitude, à ce stade : <b>'+eur(habRev)+'</b>.<br>Différence avec les dépenses sur la même période : <b>'+eurSigne(Math.round(pRev-pDep))+'</b>.<br><span style="color:var(--doux)">Si les salaires ne sont pas encore arrivés, c\'est normal d\'être en dessous en début de mois.</span>')+
+    carte('j4',"aller('charges')",'Charges incompressibles', 'des dépenses, '+(aMois?'ce mois-ci':P.long),
+      '<b>'+Math.round(partInc*100)+' %</b> des dépenses '+(aMois?'de ce mois-ci':'sur '+P.long)+' sont des charges qu\'on ne peut pas réduire (prêt, assurances, énergie…) : '+eur(pInc)+' sur '+eur(pDep)+'.<br><span style="color:var(--doux)">Plus c\'est bas, plus on a de marge. En début de mois ce chiffre est souvent haut, car le prêt part dans les premiers jours.</span>')+
   '</div>';
   // Graphique principal 36 mois
   h+='<h4>Rentrées, dépenses et solde <span>les 3 dernières années, mois par mois · survolez la courbe pour le détail</span></h4><div class="carte"><div class="entete-graphe"><div class="legende" id="leg1"></div><div class="onglets" id="vue1"><button data-v="mois" class="actif">Mois par mois</button><button data-v="cumul">Argent sur le compte</button></div></div><div id="g1"></div></div>';
@@ -486,11 +514,11 @@ RENDUS.accueil = function(){
     tuile(eur(frais),'de frais bancaires sur 12 mois','categories', frais>100?'rouge':'')+
   '</div>';
   el('page').innerHTML=h;
-  // Rempli selon la valeur affichée ; vert si c'est bon, orange à surveiller, rouge si c'est mauvais
-  compteur(el('j1'), pRev>0?Math.abs(reste)/pRev:(reste?1:0), eurSigne(Math.round(reste)), '', reste>=0?'bon':'mauvais');
-  compteur(el('j2'), partInc, Math.round(partInc*100), '%', partInc>0.75?'mauvais':partInc>0.55?'moyen':'bon');
-  compteur(el('j3'), rDep, eur(pMc.dep), '', rDep>1.1?'mauvais':rDep>0.9?'moyen':'bon');
-  compteur(el('j4'), cou, Math.round(cou*100), '%', cou>=1?'bon':cou>=0.9?'moyen':'mauvais');
+  // Arc rempli selon la valeur ; couleur nuancée du rouge rosé au vert, selon la note
+  compteur(el('j1'), moisDep&&surCompte!=null?surCompte/moisDep:0, surCompte==null?'—':eurSigne(Math.round(surCompte)).replace('+',''), '', nCompte);
+  compteur(el('j2'), (aMois?moisDep:habDep)?pDep/(aMois?moisDep:habDep):0, eur(pDep), '', nDep);
+  compteur(el('j3'), (aMois?moisRev:habRev)?pRev/(aMois?moisRev:habRev):0, eur(pRev), '', nRev);
+  compteur(el('j4'), partInc, Math.round(partInc*100), '%', nInc);
   el('periodeAcc').querySelectorAll('button').forEach(function(b){ b.onclick=function(){ try{ localStorage.setItem('fg_periode2', b.getAttribute('data-p')); }catch(e){} RENDUS.accueil(); }; });
   // Graphique principal
   var m36=derniersMois(36), vue='mois', caches={};
