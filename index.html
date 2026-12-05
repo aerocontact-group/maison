@@ -584,10 +584,13 @@ RENDUS.aide = function(){
 };
 
 /* ====================== CONNEXION ET DÉMARRAGE ====================== */
-var CLE_JETON='fg_jeton', CLE_NONCE='fg_nonce';
+var CLE_JETON='fg_jeton', CLE_NONCE='fg_nonce', CLE_SESSION='fg_session', CLE_CACHE='fg_donnees';
 function stocker(k,v){ try{ if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} }
 function lire(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function jetonValide(j){ try{ var p=JSON.parse(atob(j.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); return p.exp*1000>Date.now()+60000; }catch(e){ return false; } }
+// Session maison (fg1.<données>.<signature>) : valable 30 jours, vérifiée par le script à chaque appel.
+function sessionValide(s){ try{ var p=JSON.parse(decodeURIComponent(escape(atob(s.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))))); return s.indexOf('fg1.')===0 && p.x>Date.now()+60000; }catch(e){ return false; } }
+function oublier(){ stocker(CLE_JETON,null); stocker(CLE_SESSION,null); stocker(CLE_CACHE,null); }
 
 function ecranConnexion(message){
   var c=window.CONFIG||{};
@@ -600,21 +603,34 @@ function ecranConnexion(message){
     (c.clientId&&c.clientId!=='A_REMPLIR'?'<a class="bouton-google" href="'+esc(url)+'" target="_top"><span>G</span>Se connecter avec Google</a>':'<p><b>Connexion pas encore configurée.</b></p>')+
     '<p>'+(message?esc(message):'Réservé aux personnes autorisées.')+'</p></div></div>';
 }
-function deconnecter(){ stocker(CLE_JETON,null); ecranConnexion('Vous êtes déconnecté.'); }
+function deconnecter(){ oublier(); ecranConnexion('Vous êtes déconnecté. Les chiffres gardés sur cet appareil ont été effacés.'); }
 
-function demarrer(brut){
-  preparer(brut); puces();
-  if(brut.qui && window.CONFIG && CONFIG.mode==='site'){ el('puces').innerHTML+='<span class="puce">'+esc(brut.qui.prenom||brut.qui.email)+'</span><button class="deco" onclick="deconnecter()">Se déconnecter</button>'; }
-  dessinerNav(); aller('accueil');
+function ajouterPucesPersonne(brut, enCours){
+  if(brut.qui && window.CONFIG && CONFIG.mode==='site'){ el('puces').innerHTML+=(enCours?'<span class="puce" id="actu">↻ Actualisation…</span>':'')+'<span class="puce">'+esc(brut.qui.prenom||brut.qui.email)+'</span><button class="deco" onclick="deconnecter()">Se déconnecter</button>'; }
+}
+function demarrer(brut, depuisCache){
+  var page=(D && pageCourante) ? pageCourante : (window.PAGE_INITIALE || 'accueil');
+  preparer(brut); puces(); ajouterPucesPersonne(brut, !!depuisCache);
+  dessinerNav(); aller(page);
+}
+function recu(brut){
+  if(window.CONFIG && CONFIG.mode==='site'){
+    if(brut.session) stocker(CLE_SESSION, brut.session);
+    stocker(CLE_JETON,null);
+    var copie={}; for(var k in brut){ if(k!=='session') copie[k]=brut[k]; }
+    try{ stocker(CLE_CACHE, JSON.stringify(copie)); }catch(e){}
+  }
+  demarrer(brut, false);
 }
 function erreur(e){
   var m=String(e&&e.message||e);
-  if(/ACCES_REFUSE/.test(m)){ stocker(CLE_JETON,null); ecranConnexion('Cette adresse n\'est pas autorisée, ou la connexion a expiré. Reconnectez-vous avec votre compte Gmail perso.'); return; }
+  if(/ACCES_REFUSE/.test(m)){ oublier(); ecranConnexion('Cette adresse n\'est pas autorisée, ou la connexion a expiré. Reconnectez-vous avec votre compte Gmail perso.'); return; }
+  if(D){ var a=el('actu'); if(a){ a.textContent='⚠ Actualisation impossible : chiffres de la dernière visite'; a.title=m; } return; }
   el('page').innerHTML='<div class="chargement"><div style="text-align:center;max-width:520px"><b>Impossible de lire le classeur.</b><br><span style="font-size:14px">'+esc(m)+'</span></div></div>';
 }
-function charger(jeton){
-  el('page').innerHTML='<div class="chargement">Chargement des comptes…</div>';
-  google.script.run.withSuccessHandler(demarrer).withFailureHandler(erreur).getDonnees(jeton||null, lire(CLE_NONCE));
+function charger(jeton, discret){
+  if(!discret) el('page').innerHTML='<div class="chargement">Chargement des comptes…</div>';
+  google.script.run.withSuccessHandler(recu).withFailureHandler(erreur).getDonnees(jeton||null, lire(CLE_NONCE));
 }
 
 window.addEventListener('load',function(){
@@ -632,8 +648,15 @@ window.addEventListener('load',function(){
     h.split('&').forEach(function(x){ var i=x.indexOf('='); if(i>0) p[x.slice(0,i)]=decodeURIComponent(x.slice(i+1)); });
     if(p.id_token){ stocker(CLE_JETON,p.id_token); try{ google.script.history.replace(null,null,'accueil'); }catch(e){} }
     if(p.error){ ecranConnexion('Connexion annulée.'); return; }
-    var j=lire(CLE_JETON);
-    if(j && jetonValide(j)){ charger(j); } else { stocker(CLE_JETON,null); ecranConnexion(); }
+    if(!p.id_token && RENDUS[h]) window.PAGE_INITIALE=h;
+    var j=lire(CLE_JETON), s=lire(CLE_SESSION), cache=null;
+    try{ cache=JSON.parse(lire(CLE_CACHE)||'null'); }catch(e){}
+    if(j && jetonValide(j)){
+      // Retour de Google : on affiche tout de suite les chiffres de la dernière visite s'il y en a, puis on actualise.
+      if(cache){ demarrer(cache, true); charger(j, true); } else charger(j);
+    } else if(s && sessionValide(s)){
+      if(cache){ demarrer(cache, true); charger(s, true); } else charger(s);
+    } else { oublier(); ecranConnexion(); }
   });
 });
 </script>
