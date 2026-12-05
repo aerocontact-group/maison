@@ -22,7 +22,7 @@
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--fond);color:var(--encre);font:var(--taille)/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
   button,select,input{font:inherit;color:inherit}
-  .appli{max-width:1500px;margin:14px auto;background:var(--carte);border-radius:22px;box-shadow:var(--ombre);overflow:hidden;min-height:calc(100vh - 28px);display:flex;flex-direction:column}
+  .appli{max-width:1500px;margin:14px auto;background:var(--carte);border-radius:22px;box-shadow:var(--ombre);overflow:hidden;overflow:clip;min-height:calc(100vh - 28px);display:flex;flex-direction:column}
   header{display:flex;align-items:center;gap:14px;padding:16px 28px;border-bottom:1px solid var(--trait);flex-wrap:wrap}
   header h1{font-size:19px;margin:0;font-weight:700}
   .pastille{background:var(--orange-pale);color:#b9561a;border:1px solid #f4cfa9;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600}
@@ -83,7 +83,7 @@
   nav a.avenir{opacity:.45;cursor:default}
   nav a .ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;flex:none}
   nav a small{margin-left:auto;font-weight:500;color:var(--pale);font-size:11.5px}
-  main{flex:1;padding:26px 34px 50px;overflow:auto;background:linear-gradient(180deg,#fbf8f4 0,#fff 380px)}
+  main{flex:1;min-width:0;padding:26px 34px 50px;background:linear-gradient(180deg,#fbf8f4 0,#fff 380px)}
   .surtitre{font-size:12.5px;letter-spacing:.14em;color:var(--doux);font-weight:700;text-transform:uppercase}
   h2{font-size:28px;margin:4px 0 20px}
   h4{font-size:19px;margin:30px 0 12px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
@@ -98,9 +98,17 @@
   .carte.clic:hover{border-color:#e0d6c8;box-shadow:0 2px 4px rgba(31,42,68,.06),0 8px 22px rgba(31,42,68,.08)}
   .compteur{text-align:center;padding:20px 18px 18px;position:relative}
   .compteur .bref{color:var(--doux);font-size:13.5px;margin-top:3px}
-  .compteur .aide{display:none;position:absolute;left:8px;right:8px;top:calc(100% + 8px);background:#fff;color:var(--encre);border:1px solid var(--trait);border-radius:14px;box-shadow:0 14px 36px rgba(31,42,68,.16);padding:12px 14px;font-size:14px;line-height:1.5;text-align:left;z-index:30;cursor:default}
-  .compteur .aide::before{content:"";position:absolute;top:-7px;left:50%;margin-left:-6px;width:12px;height:12px;background:#fff;border-left:1px solid var(--trait);border-top:1px solid var(--trait);transform:rotate(45deg)}
-  .compteur:hover .aide{display:block;animation:apparait .15s ease}
+  .compteur .aide{display:none}
+  #bulleAide{position:fixed;z-index:200;width:min(460px,90vw);background:#fff;color:var(--encre);border:1px solid var(--trait);border-radius:14px;box-shadow:0 14px 36px rgba(31,42,68,.18);padding:13px 16px;font-size:14px;line-height:1.55;text-align:left;pointer-events:none;animation:apparait .15s ease}
+  #bulleAide b{font-weight:700}
+  #bulleAide i.fl{position:absolute;width:12px;height:12px;background:#fff;transform:rotate(45deg);margin-left:-6px}
+  #bulleAide.dessus i.fl{bottom:-7px;border-right:1px solid var(--trait);border-bottom:1px solid var(--trait)}
+  #bulleAide.dessous i.fl{top:-7px;border-left:1px solid var(--trait);border-top:1px solid var(--trait)}
+  .retour{position:sticky;top:12px;z-index:20;display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;padding:7px 14px 7px 11px;border:1px solid var(--trait);border-radius:999px;background:#fff;color:var(--encre);font:inherit;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(31,42,68,.06)}
+  .retour:hover{border-color:#c9cfdb;box-shadow:0 4px 14px rgba(31,42,68,.1)}
+  .retour span{color:var(--doux);font-weight:500}
+  .zone-visee{animation:viser 2.4s ease}
+  @keyframes viser{0%,35%{box-shadow:0 0 0 3px rgba(61,107,216,.45)}100%{box-shadow:0 0 0 0 rgba(61,107,216,0)}}
   .compteur .aide b{font-weight:700}
   .compteur .titre{font-weight:700;font-size:16.5px;margin-top:4px}
   .compteur .sous{color:var(--doux);font-size:13.5px;margin-top:4px}
@@ -447,7 +455,26 @@ function dessinerNav(){
     s+='<a class="'+(p.avenir?'avenir':'')+(p.id===pageCourante?' actif':'')+'" '+(p.avenir?'':'onclick="aller(\''+p.id+'\')"')+'><span class="ico" style="background:'+p.c+'">'+p.ico+'</span>'+esc(p.nom)+(p.avenir?'<small>à venir</small>':'')+'</a>'; });
   el('nav').innerHTML=s;
 }
-function aller(id, filtre){ if(!D){ return; } if(id==='admin' && !D.admin) id='accueil'; pageCourante=id; if(filtre!==undefined) filtreOps=filtre||{}; dessinerNav(); el('page').scrollTop=0; RENDUS[id](); try{ google.script.history.replace(null,null,id); }catch(e){} }
+// Historique des pages visitées, pour le bouton « Retour »
+var pileRetour=[], arrivee=null;
+function aller(id, filtre, opt){ if(!D){ return; } opt=opt||{}; if(id==='admin' && !D.admin) id='accueil';
+  var f=filtre!==undefined?(filtre||{}):(id==='operations'||id==='carte'?{}:undefined);
+  var ici={id:id, f:f===undefined?undefined:JSON.parse(JSON.stringify(f)), zone:opt.zone};
+  if(arrivee && !opt.retour && !(arrivee.id===ici.id && JSON.stringify(arrivee.f)===JSON.stringify(ici.f))){ pileRetour.push(arrivee); if(pileRetour.length>30) pileRetour.shift(); }
+  cacherAide(); montrerAide.cur=null; arrivee=ici; pageCourante=id; if(filtre!==undefined) filtreOps=filtre||{}; dessinerNav(); el('page').scrollTop=0; window.scrollTo(0,0); RENDUS[id]();
+  if(pileRetour.length){ var prec=pileRetour[pileRetour.length-1], nom=(PAGES.filter(function(p){return p.id===prec.id;})[0]||{nom:prec.id==='admin'?'Administration':''}).nom;
+    el('page').insertAdjacentHTML('afterbegin','<button class="retour" onclick="retour()" title="Revenir à la page précédente">← Retour <span>'+esc(nom)+'</span></button>'); }
+  if(opt.zone && el(opt.zone)){ var z=el(opt.zone); setTimeout(function(){ if(z.getBoundingClientRect().top>window.innerHeight*0.5) z.scrollIntoView({behavior:'smooth',block:'start'}); ((z.tagName==='H4'&&z.nextElementSibling)||z).classList.add('zone-visee'); },60); }
+  try{ google.script.history.replace(null,null,id); }catch(e){} }
+function montrerAide(carte){ var src=carte.querySelector('.aide'); if(!src) return; cacherAide();
+  var b=document.createElement('div'); b.id='bulleAide'; b.innerHTML=src.innerHTML+'<i class="fl"></i>'; document.body.appendChild(b);
+  var r=carte.getBoundingClientRect(), w=b.offsetWidth, hB=b.offsetHeight, x=Math.max(10,Math.min(window.innerWidth-w-10, r.left+r.width/2-w/2));
+  var dessus=r.top-hB-12>8; b.className=dessus?'dessus':'dessous'; b.style.left=x+'px'; b.style.top=(dessus?r.top-hB-12:r.bottom+12)+'px';
+  b.querySelector('.fl').style.left=Math.max(18,Math.min(w-18,r.left+r.width/2-x))+'px'; }
+function cacherAide(){ var b=el('bulleAide'); if(b) b.remove(); }
+document.addEventListener('mouseover',function(e){ var c=e.target.closest&&e.target.closest('.compteur'); if(c){ if(c!==montrerAide.cur){ montrerAide.cur=c; montrerAide(c); } } else if(montrerAide.cur){ montrerAide.cur=null; cacherAide(); } });
+document.addEventListener('scroll',function(){ montrerAide.cur=null; cacherAide(); },true);
+function retour(){ var p=pileRetour.pop(); if(!p) return; aller(p.id, p.f, {retour:true, zone:p.zone}); }
 
 function puces(){
   var nbM=D.mois.length;
@@ -487,7 +514,7 @@ RENDUS.accueil = function(){
   h+='<div class="entete-graphe" style="margin:-6px 0 12px"><span style="color:var(--doux);font-size:14px">Compteurs calculés sur <b>'+P.long+'</b> · du '+dateFr(debP)+' au '+dateFr(finP)+'</span><div class="onglets" id="periodeAcc">'+Object.keys(PERIODES).map(function(k){return '<button data-p="'+k+'" class="'+(k===periodeAccueil()?'actif':'')+'">'+PERIODES[k].court+'</button>';}).join('')+'</div></div>';
   function carte(id, aller_, titre, bref, aide){ return '<div class="carte compteur clic" onclick="'+aller_+'"><div id="'+id+'"></div><div class="titre">'+titre+'</div><div class="bref">'+bref+'</div><div class="aide" onclick="event.stopPropagation()">'+aide+'</div></div>'; }
   h+='<div class="grille g4">'+
-    carte('j1',"aller('evolution')",'Sur le compte', sc?'au '+dateFr(sc.date>finP?sc.date:finP):'solde inconnu',
+    carte('j1',"aller('evolution',undefined,{zone:'zoneCompte'})",'Sur le compte', sc?'au '+dateFr(sc.date>finP?sc.date:finP):'solde inconnu',
       'L\'argent disponible sur le compte joint aujourd\'hui : <b>'+(surCompte==null?'—':eurSigne(Math.round(surCompte)))+'</b>'+(sc?' (solde donné par le CIC au '+dateFr(sc.date)+', plus les opérations connues depuis).':'.')+'<br>Soit <b>'+(moisDep?(surCompte/moisDep).toFixed(1).replace('.',','):'—')+' mois</b> de dépenses habituelles ('+eur(moisDep)+' par mois).<br><span style="color:var(--doux)">Vert : au moins un mois de dépenses d\'avance. Orange : environ un demi-mois. Rouge : moins, ou à découvert.</span>')+
     carte('j2',"aller('operations',{mois:'"+moisCourant+"'})",'Dépensé', 'd\'habitude '+eur(habDep)+' '+quand,
       '<b>'+eur(pDep)+'</b> dépensés '+(aMois?'du 1<sup>er</sup> au '+jourFin+' '+MOIS_LONG[+finP.slice(5,7)-1]:'sur '+P.long)+'.<br>D\'habitude, à ce stade : <b>'+eur(habDep)+'</b> (moyenne des 12 derniers mois)'+(aMois?', sur un mois entier : '+eur(moisDep)+'.':'.')+'<br><span style="color:var(--doux)">En début de mois, le prêt et le relevé carte partent tôt : c\'est la comparaison « à la même date » qui compte. Vert : comme d\'habitude ou moins. Rouge : nettement plus.</span>')+
@@ -578,8 +605,9 @@ function recurrentes(){
 
 RENDUS.evolution = function(){
   var h='<div class="surtitre">Notre argent</div><h2>Évolution et trésorerie</h2>';
+  h+='<h4 id="zoneCompte" style="scroll-margin-top:64px">La trésorerie monte-t-elle ou baisse-t-elle ? <span>'+(D.soldeCompte?'argent réellement sur le compte en fin de mois, recalculé à partir du solde CIC du '+D.soldeCompte.date.split('-').reverse().join('/')+' ('+eur(D.soldeCompte.montant)+')':'solde cumulé : on additionne chaque mois (rentrées − dépenses)')+'</span></h4><div class="carte"><div id="gc"></div><div id="gcTexte" class="sous" style="margin-top:8px"></div></div>';
+  h+='<h4>Mois par mois <span>rentrées et dépenses de chaque mois</span></h4>';
   h+='<div class="carte"><div class="entete-graphe"><b>Rentrées, dépenses et solde</b><div class="legende" id="leg"></div><div class="onglets" id="per"><button data-p="12">12 mois</button><button data-p="24">24 mois</button><button data-p="36" class="actif">36 mois</button><button data-p="0">Tout</button></div></div><div id="g"></div></div>';
-  h+='<h4>La trésorerie monte-t-elle ou baisse-t-elle ? <span>'+(D.soldeCompte?'argent réellement sur le compte en fin de mois, recalculé à partir du solde CIC du '+D.soldeCompte.date.split('-').reverse().join('/')+' ('+eur(D.soldeCompte.montant)+')':'solde cumulé : on additionne chaque mois (rentrées − dépenses)')+'</span></h4><div class="carte"><div id="gc"></div><div id="gcTexte" class="sous" style="margin-top:8px"></div></div>';
   h+='<h4>Année par année</h4><div class="carte"><table id="tab"></table></div>';
   el('page').innerHTML=h;
   var per=36, caches={};
