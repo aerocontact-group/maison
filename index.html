@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta name="robots" content="noindex, nofollow, noarchive, noai">
+<link rel="icon" type="image/png" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f3e1/512.png">
+<link rel="apple-touch-icon" href="https://fonts.gstatic.com/s/e/notoemoji/latest/1f3e1/512.png">
+
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fred & Gwen — Maison</title>
+<style>
+  :root{
+    --fond:#f6f1ea; --carte:#fff; --encre:#1f2a44; --doux:#5b6478; --pale:#8a91a2; --trait:#ebe5dc;
+    --orange:#e8742b; --orange-pale:#fdeedd; --vert:#3fa564; --vert-pale:#e3f4e8; --rouge:#d9493b; --rouge-pale:#fbe7e4;
+    --bleu:#3d6bd8; --bleu-pale:#e6edfb; --violet:#8a63d2; --jaune:#e3b23c; --gris:#c9cdd6;
+    --rayon:16px; --ombre:0 1px 2px rgba(31,42,68,.06),0 4px 14px rgba(31,42,68,.05);
+    --taille:15px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--fond);color:var(--encre);font:var(--taille)/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  button,select,input{font:inherit;color:inherit}
+  .appli{max-width:1500px;margin:14px auto;background:var(--carte);border-radius:22px;box-shadow:var(--ombre);overflow:hidden;min-height:calc(100vh - 28px);display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:14px;padding:16px 28px;border-bottom:1px solid var(--trait);flex-wrap:wrap}
+  header h1{font-size:19px;margin:0;font-weight:700}
+  .pastille{background:var(--orange-pale);color:#b9561a;border:1px solid #f4cfa9;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600}
+  .puces{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .puce{border:1px solid var(--trait);border-radius:12px;padding:7px 13px;font-size:14px;background:#fff;white-space:nowrap}
+  .puce b{font-weight:700}
+  .zoom{display:flex;gap:2px;align-items:center}
+  .zoom button{border:1px solid var(--trait);background:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-weight:700}
+  .corps{display:flex;flex:1;min-height:0}
+  nav{width:270px;flex:none;border-right:1px solid var(--trait);padding:18px 14px;background:#fbf9f6;overflow:auto}
+  nav h3{font-size:11.5px;letter-spacing:.12em;color:var(--pale);margin:18px 12px 8px;font-weight:700}
+  nav a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:12px;color:var(--encre);text-decoration:none;font-weight:600;cursor:pointer;margin-bottom:2px}
+  nav a:hover{background:#f1ece5}
+  nav a.actif{background:#fff;box-shadow:var(--ombre)}
+  nav a.avenir{opacity:.45;cursor:default}
+  nav a .ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;flex:none}
+  nav a small{margin-left:auto;font-weight:500;color:var(--pale);font-size:11.5px}
+  main{flex:1;padding:26px 34px 50px;overflow:auto;background:linear-gradient(180deg,#fbf8f4 0,#fff 380px)}
+  .surtitre{font-size:12.5px;letter-spacing:.14em;color:var(--doux);font-weight:700;text-transform:uppercase}
+  h2{font-size:28px;margin:4px 0 20px}
+  h4{font-size:19px;margin:30px 0 12px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  h4 span{font-size:14px;font-weight:400;color:var(--doux)}
+  .grille{display:grid;gap:16px}
+  .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .carte{background:var(--carte);border:1px solid var(--trait);border-radius:var(--rayon);box-shadow:var(--ombre);padding:18px 20px}
+  .carte.clic{cursor:pointer;transition:transform .12s}
+  .carte.clic:hover{transform:translateY(-2px)}
+  .compteur{text-align:center;padding:22px 18px}
+  .compteur .titre{font-weight:700;font-size:16.5px;margin-top:4px}
+  .compteur .sous{color:var(--doux);font-size:13.5px;margin-top:4px}
+  .chiffre{font-size:30px;font-weight:700;letter-spacing:-.01em}
+  .chiffre small{font-size:14px;font-weight:600;color:var(--doux)}
+  .tuile .sous{color:var(--doux);font-size:14px}
+  .rouge{color:var(--rouge)} .vert{color:var(--vert)} .orange{color:var(--orange)}
+  .prio{display:flex;gap:14px;align-items:flex-start}
+  .prio .ico{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:15px}
+  .prio b{display:block;font-size:16px;margin-bottom:3px}
+  .prio p{margin:0;color:var(--doux);font-size:14px}
+  .entete-graphe{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  .entete-graphe b{font-size:16.5px}
+  .legende{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:var(--doux)}
+  .legende label{display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+  .legende i{width:14px;height:4px;border-radius:2px;display:inline-block}
+  .onglets{margin-left:auto;display:flex;background:#f3efe9;border-radius:10px;padding:3px}
+  .onglets button{border:0;background:none;padding:5px 12px;border-radius:8px;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--doux)}
+  .onglets button.actif{background:#fff;color:var(--encre);box-shadow:var(--ombre)}
+  svg{display:block;width:100%;overflow:visible}
+  svg text{font-family:inherit}
+  .bulle{position:fixed;pointer-events:none;background:#1f2a44;color:#fff;border-radius:10px;padding:8px 11px;font-size:13px;line-height:1.5;z-index:50;display:none;box-shadow:0 6px 20px rgba(0,0,0,.18);max-width:320px}
+  .bulle i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+  .barre{height:10px;border-radius:6px;background:#f0ebe4;overflow:hidden;display:flex}
+  .barre span{display:block;height:100%}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--pale);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--trait);position:sticky;top:0;background:#fff;cursor:pointer;white-space:nowrap}
+  td{padding:8px 10px;border-bottom:1px solid #f3eee8;vertical-align:top}
+  td.n,th.n{text-align:right;white-space:nowrap}
+  tr:hover td{background:#fcfaf7}
+  .etiquette{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+  .e-inc{background:var(--rouge-pale);color:#a8352a}
+  .e-aju{background:var(--orange-pale);color:#a9531b}
+  .e-com{background:var(--vert-pale);color:#2a7a47}
+  .e-rev{background:var(--bleu-pale);color:#2c51a8}
+  .e-rec{background:#efe9fb;color:#6a46b0}
+  .e-pon{background:#f1f1f1;color:#666}
+  .filtres{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+  .filtres input,.filtres select{border:1px solid var(--trait);border-radius:10px;padding:8px 12px;background:#fff}
+  .filtres input{flex:1;min-width:220px}
+  .defile{max-height:620px;overflow:auto;border-radius:12px}
+  .note{background:#fbf7f1;border:1px dashed #e6d8c4;border-radius:12px;padding:12px 14px;color:var(--doux);font-size:14px}
+  .ligne-cat{display:grid;grid-template-columns:200px 1fr 110px;gap:12px;align-items:center;padding:7px 0;cursor:pointer}
+  .ligne-cat:hover .nom{text-decoration:underline}
+  .ligne-cat .nom{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ligne-cat .val{text-align:right;font-weight:700;font-size:14px}
+  .chargement{display:grid;place-items:center;height:60vh;color:var(--doux);font-size:17px}
+  .vide{color:var(--pale);font-style:italic;padding:14px 0}
+  .connexion{display:grid;place-items:center;min-height:62vh}
+  .connexion .boite{background:#fff;border:1px solid var(--trait);border-radius:20px;box-shadow:var(--ombre);padding:40px 46px;text-align:center;max-width:440px}
+  .connexion h2{margin:0 0 8px}
+  .connexion p{color:var(--doux);font-size:14px;margin:14px 0 0}
+  .bouton-google{display:inline-flex;align-items:center;gap:12px;background:#1f2a44;color:#fff;border-radius:12px;padding:13px 22px;font-weight:700;text-decoration:none;margin-top:18px;font-size:16px}
+  .bouton-google:hover{background:#2c3a5c}
+  .bouton-google span{background:#fff;color:#1f2a44;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-weight:800}
+  .deco{border:1px solid var(--trait);background:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+  @media (max-width:1100px){.g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}}
+  @media (max-width:800px){nav{display:none}.g2{grid-template-columns:1fr}main{padding:18px}.appli{margin:0;border-radius:0}.ligne-cat{grid-template-columns:130px 1fr 90px}}
+</style>
+</head>
+<body>
+<div class="appli">
+  <header>
+    <h1>Maison Fred &amp; Gwen</h1>
+    <span class="pastille">Finances</span>
+    <div class="puces" id="puces"></div>
+    <div class="zoom"><button onclick="zoomer(-1)" title="Texte plus petit">A–</button><button onclick="zoomer(1)" title="Texte plus grand">A+</button></div>
+  </header>
+  <div class="corps">
+    <nav id="nav"></nav>
+    <main id="page"><div class="chargement">Chargement des comptes…</div></main>
+  </div>
+</div>
+<div class="bulle" id="bulle"></div>
+
+<script>window.CONFIG={"clientId": "513686356036-1v7sgi001bkek2976mr4lriljo56dqh7.apps.googleusercontent.com", "urlSite": "https://aerocontact-group.github.io/maison/", "mode": "site", "api": "https://script.google.com/macros/s/AKfycbygs_wEKEinzpEdzWl19ljIObQsVmq6tDp_rdLk1c4J7Dt7vN7tnca-mce5P43EjL2Y/exec"};
+window.google = { script: {
+  run: (function(){
+    function appel(ok, ko){ return { withSuccessHandler: function(f){ return appel(f, ko); },
+      withFailureHandler: function(f){ return appel(ok, f); },
+      getDonnees: function(jeton, nonce){
+        fetch(CONFIG.api, { method:'POST', redirect:'follow', credentials:'omit',
+          headers:{'Content-Type':'text/plain;charset=utf-8'},
+          body: JSON.stringify({ fn:'getDonnees', args:[jeton, nonce] }) })
+        .then(function(r){ return r.json(); })
+        .then(function(r){ if(r.ok){ ok && ok(r.data); } else { ko && ko(new Error(r.error)); } })
+        .catch(function(e){ ko && ko(new Error('Connexion au classeur impossible (' + e.message + ')')); });
+      } }; }
+    return appel(null, null);
+  })(),
+  url: { getLocation: function(cb){ cb({ hash: location.hash.replace(/^#/, ''), parameter: {} }); } },
+  history: { replace: function(a, b, page){ try{ history.replaceState(null, '', location.pathname + '#' + page); }catch(e){} } }
+} };
+</script>
+<script>
+/* ====================== RÉGLAGES DU FOYER ====================== */
+// Nature de chaque catégorie de dépense. Modifiable ici.
+var NATURE = {
+  'Prêt immobilier':'Incompressible','Assurances':'Incompressible','Impôts':'Incompressible','Énergie':'Incompressible',
+  'Internet et téléphone':'Ajustable','Maison et sécurité':'Ajustable','Abonnements':'Ajustable','Frais bancaires':'Ajustable',
+  'Courses alimentaires':'Compressible','Restaurants et repas':'Compressible','Transports':'Compressible','Carburant et voiture':'Compressible',
+  'Carte bancaire':'Compressible','Achats en ligne':'Compressible','Achats divers':'Compressible','Shopping':'Compressible',
+  'Retrait d\'espèces':'Compressible','Chèque':'Compressible','Prélèvement':'Compressible','Santé':'Compressible',
+  'Maison et équipement':'Compressible','Autre':'Compressible','Virement':'Compressible'
+};
+var TEXTE_NATURE = {
+  'Incompressible':'On ne peut presque rien y faire : prêt, assurances, impôts, énergie.',
+  'Ajustable':'Récurrent, mais renégociable : box, alarme, abonnements, frais bancaires.',
+  'Compressible':'Ce qu\'on achète et qu\'on pourrait réduire ou ne pas acheter.'
+};
+var COULEUR_NATURE = {'Incompressible':'#d9493b','Ajustable':'#e8742b','Compressible':'#3fa564'};
+var SORTIES = ['Restaurants et repas','Transports','Carburant et voiture'];
+var PALETTE = ['#3d6bd8','#e8742b','#3fa564','#8a63d2','#d9493b','#e3b23c','#2fa3b5','#c2508f','#6b7a99','#9bb55a','#b07a4f','#5aa0e8','#a3a8b5'];
+var MOIS = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+var MOIS_LONG = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+
+/* ====================== OUTILS ====================== */
+var EUR = new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+var EUR2 = new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2});
+function eur(v){return EUR.format(Math.round(v||0));}
+function eur2(v){return EUR2.format(v||0);}
+function pct(v){return (isFinite(v)?Math.round(v*100):0)+' %';}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function mk(d){return d.slice(0,7);} // "2026-11"
+function nomMois(k,court){var a=+k.slice(0,4),m=+k.slice(5,7)-1;return (court?MOIS[m]:MOIS_LONG[m])+' '+(court?String(a).slice(2):a);}
+function dateFr(d){return d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4);}
+function somme(a,f){var s=0;a.forEach(function(x){s+=f?f(x):x;});return s;}
+function el(id){return document.getElementById(id);}
+var bulle=null;
+function montrerBulle(html,ev){bulle.innerHTML=html;bulle.style.display='block';var x=ev.clientX+14,y=ev.clientY+14;var r=bulle.getBoundingClientRect();if(x+r.width>innerWidth-8)x=ev.clientX-r.width-14;if(y+r.height>innerHeight-8)y=ev.clientY-r.height-14;bulle.style.left=x+'px';bulle.style.top=y+'px';}
+function cacherBulle(){bulle.style.display='none';}
+
+/* ====================== DONNÉES ====================== */
+var D = null; // données préparées
+
+function cleRecurrence(l){
+  return l.toUpperCase().replace(/\d+/g,' ').replace(/[^A-ZÀ-Ü ]/g,' ').replace(/\b(PRLV|SEPA|VIR|INST|CARTE|DU|DE|LA|LE|ECH)\b/g,' ').replace(/\s+/g,' ').trim().split(' ').slice(0,3).join(' ');
+}
+
+function preparer(brut){
+  var ops = brut.ops.slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;});
+  // Récurrence : un même libellé (sans chiffres) présent au moins 3 mois différents
+  var moisParCle = {}, montantsParCle = {};
+  ops.forEach(function(o){ if(o.deb>0){ var k=cleRecurrence(o.l); o.k=k; (moisParCle[k]=moisParCle[k]||{})[mk(o.d)]=1; (montantsParCle[k]=montantsParCle[k]||[]).push(o.deb); } });
+  // Montant stable (écart moyen < 35 % de la moyenne) : un prélèvement régulier, pas des achats au hasard
+  var stable = {}; Object.keys(montantsParCle).forEach(function(k){ var a=montantsParCle[k], m=somme(a)/a.length, v=Math.sqrt(somme(a,function(x){return (x-m)*(x-m);})/a.length); stable[k]= m>0 && v/m<0.35; });
+  var JAMAIS_RECURRENT = ['Chèque','Retrait d\'espèces','Achats divers','Maison et équipement','Shopping'];
+  ops.forEach(function(o){
+    o.mois = mk(o.d); o.an = o.d.slice(0,4);
+    if(o.deb>0){
+      o.nature = NATURE[o.c] || 'Compressible';
+      o.rythme = (o.c==='Carte bancaire' || (JAMAIS_RECURRENT.indexOf(o.c)<0 && stable[o.k] && Object.keys(moisParCle[o.k]||{}).length>=3)) ? 'Récurrente' : 'Ponctuelle';
+    }
+  });
+  var cartes = brut.cartes.slice().sort(function(a,b){return a.d<b.d?-1:1;});
+  cartes.forEach(function(c){ c.mois=mk(c.d); c.nature=NATURE[c.c]||'Compressible'; });
+
+  // Liste continue des mois
+  var mois=[]; if(ops.length){ var a=+ops[0].d.slice(0,4), m=+ops[0].d.slice(5,7), fa=+ops[ops.length-1].d.slice(0,4), fm=+ops[ops.length-1].d.slice(5,7);
+    while(a<fa||(a===fa&&m<=fm)){ mois.push(a+'-'+(m<10?'0':'')+m); m++; if(m>12){m=1;a++;} } }
+  var parMois={}; mois.forEach(function(k){parMois[k]={dep:0,rev:0,n:0,inc:0,aju:0,com:0};});
+  ops.forEach(function(o){ var p=parMois[o.mois]; p.dep+=o.deb; p.rev+=o.cre; p.n++;
+    if(o.deb>0){ if(o.nature==='Incompressible')p.inc+=o.deb; else if(o.nature==='Ajustable')p.aju+=o.deb; else p.com+=o.deb; } });
+  var cumul=0; mois.forEach(function(k){ var p=parMois[k]; p.solde=p.rev-p.dep; cumul+=p.solde; p.cumul=cumul; });
+  // Argent réellement sur le compte : on part du solde donné par le CIC à une date connue,
+  // et on remonte le temps avec les opérations (solde de départ = solde connu − tout ce qui a bougé avant).
+  var sc=brut.soldeCompte||null;
+  if(sc && typeof sc.montant==='number' && sc.date){
+    var avant=somme(ops,function(o){return o.d<=sc.date?o.cre-o.deb:0;});
+    var depart=sc.montant-avant;
+    mois.forEach(function(k){ parMois[k].compte=depart+parMois[k].cumul; });
+  } else sc=null;
+  var annees=[]; mois.forEach(function(k){var y=k.slice(0,4); if(annees.indexOf(y)<0)annees.push(y);});
+  var categories=[]; ops.forEach(function(o){ if(categories.indexOf(o.c)<0)categories.push(o.c); }); categories.sort();
+  D = {ops:ops, cartes:cartes, mois:mois, parMois:parMois, annees:annees, categories:categories, lu:brut.lu, classeur:brut.classeur, demo:brut.demo, soldeCompte:sc};
+}
+
+function derniersMois(n){ return D.mois.slice(-n); }
+function opsDe(listeMois){ var s={}; listeMois.forEach(function(k){s[k]=1;}); return D.ops.filter(function(o){return s[o.mois];}); }
+function totalPar(liste,cle,champ){ var r={}; liste.forEach(function(o){ var v=o[champ]; if(v>0){ r[o[cle]]=(r[o[cle]]||0)+v; } }); return r; }
+function trier(obj){ return Object.keys(obj).map(function(k){return {label:k,value:obj[k]};}).sort(function(a,b){return b.value-a.value;}); }
+
+/* ====================== GRAPHIQUES (SVG maison, sans service externe) ====================== */
+function echelle(min,max){ if(min===max){max=min+1;} var brut=(max-min)/5, p=Math.pow(10,Math.floor(Math.log10(brut))), pas=[1,2,2.5,5,10].map(function(x){return x*p;}).find(function(x){return x>=brut;}); var a=Math.floor(min/pas)*pas, b=Math.ceil(max/pas)*pas; var t=[]; for(var v=a; v<=b+pas/2; v+=pas)t.push(Math.round(v)); return {min:a,max:b,ticks:t}; }
+function kEur(v){ var a=Math.abs(v); return (v<0?'−':'')+(a>=1000?(Math.round(a/100)/10).toString().replace('.',',')+' k€':Math.round(a)+' €'); }
+
+function courbes(cible, labels, series, opts){
+  opts=opts||{}; var W=cible.clientWidth||900, H=opts.h||300, g=58, d=16, h=14, b=34;
+  var vals=[]; series.forEach(function(s){ if(!s.cache) vals=vals.concat(s.values); }); if(!vals.length)vals=[0];
+  var e=echelle(Math.min(0,Math.min.apply(null,vals)),Math.max(0,Math.max.apply(null,vals)));
+  var n=labels.length, X=function(i){return g+(n<=1?0:(W-g-d)*i/(n-1));}, Y=function(v){return h+(H-h-b)*(1-(v-e.min)/(e.max-e.min));};
+  var s='<svg viewBox="0 0 '+W+' '+H+'" height="'+H+'">';
+  e.ticks.forEach(function(t){ s+='<line x1="'+g+'" x2="'+(W-d)+'" y1="'+Y(t)+'" y2="'+Y(t)+'" stroke="'+(t===0?'#b9bfcc':'#efeae3')+'" stroke-width="'+(t===0?1.4:1)+'"/><text x="'+(g-8)+'" y="'+(Y(t)+4)+'" text-anchor="end" font-size="11.5" fill="#8a91a2">'+kEur(t)+'</text>'; });
+  var pasL=Math.max(1,Math.ceil(n/(W/70)));
+  labels.forEach(function(l,i){ if(i%pasL===0||i===n-1) s+='<text x="'+X(i)+'" y="'+(H-12)+'" text-anchor="middle" font-size="11.5" fill="#8a91a2">'+esc(opts.fmtLabel?opts.fmtLabel(l):l)+'</text>'; });
+  series.forEach(function(se){ if(se.cache)return;
+    if(se.aire){ var pa='M'+X(0)+','+Y(0); se.values.forEach(function(v,i){pa+=' L'+X(i)+','+Y(v);}); pa+=' L'+X(n-1)+','+Y(0)+' Z'; s+='<path d="'+pa+'" fill="'+se.color+'" opacity=".10"/>'; }
+    var p=''; se.values.forEach(function(v,i){ p+=(i?' L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1); });
+    s+='<path d="'+p+'" fill="none" stroke="'+se.color+'" stroke-width="'+(se.epais||2.4)+'" stroke-linejoin="round" stroke-linecap="round"'+(se.dash?' stroke-dasharray="5 5"':'')+'/>';
+  });
+  s+='<line id="'+cible.id+'-v" x1="0" x2="0" y1="'+h+'" y2="'+(H-b)+'" stroke="#1f2a44" stroke-opacity=".25" style="display:none"/>';
+  series.forEach(function(se,j){ if(!se.cache) s+='<circle id="'+cible.id+'-p'+j+'" r="4.5" fill="#fff" stroke="'+se.color+'" stroke-width="2.4" style="display:none"/>'; });
+  s+='<rect x="'+g+'" y="0" width="'+(W-g-d)+'" height="'+(H-b)+'" fill="transparent" class="zone"/></svg>';
+  cible.innerHTML=s;
+  var zone=cible.querySelector('.zone'), ligne=el(cible.id+'-v');
+  zone.addEventListener('mousemove',function(ev){ var r=zone.getBoundingClientRect(), x=(ev.clientX-r.left)*(W-g-d)/r.width; var i=Math.max(0,Math.min(n-1,Math.round(x/((W-g-d)/(Math.max(1,n-1))))));
+    ligne.setAttribute('x1',X(i)); ligne.setAttribute('x2',X(i)); ligne.style.display='';
+    var t='<b>'+esc(opts.fmtBulle?opts.fmtBulle(labels[i]):labels[i])+'</b>';
+    series.forEach(function(se,j){ if(se.cache)return; var c=el(cible.id+'-p'+j); c.setAttribute('cx',X(i)); c.setAttribute('cy',Y(se.values[i])); c.style.display=''; t+='<br><i style="background:'+se.color+'"></i>'+esc(se.name)+' : <b>'+eur(se.values[i])+'</b>'; });
+    montrerBulle(t,ev); });
+  zone.addEventListener('mouseleave',function(){ ligne.style.display='none'; series.forEach(function(se,j){var c=el(cible.id+'-p'+j); if(c)c.style.display='none';}); cacherBulle(); });
+}
+
+function colonnes(cible, labels, series, opts){ // colonnes empilées
+  opts=opts||{}; var W=cible.clientWidth||900, H=opts.h||260, g=58, d=10, h=14, b=34, n=labels.length;
+  var tot=labels.map(function(_,i){return somme(series,function(s){return s.values[i];});});
+  var e=echelle(0,Math.max.apply(null,tot.concat([1])));
+  var Y=function(v){return h+(H-h-b)*(1-v/e.max);}, bw=(W-g-d)/n, lw=Math.max(4,bw*0.62);
+  var s='<svg viewBox="0 0 '+W+' '+H+'" height="'+H+'">';
+  e.ticks.forEach(function(t){ s+='<line x1="'+g+'" x2="'+(W-d)+'" y1="'+Y(t)+'" y2="'+Y(t)+'" stroke="#efeae3"/><text x="'+(g-8)+'" y="'+(Y(t)+4)+'" text-anchor="end" font-size="11.5" fill="#8a91a2">'+kEur(t)+'</text>'; });
+  var pasL=Math.max(1,Math.ceil(n/(W/60)));
+  labels.forEach(function(l,i){ var x=g+bw*i+(bw-lw)/2, y0=Y(0);
+    series.forEach(function(se,j){ var v=se.values[i]; if(v<=0)return; var y1=Y(somme(series.slice(0,j+1),function(s){return s.values[i];})); s+='<rect x="'+x+'" y="'+y1+'" width="'+lw+'" height="'+Math.max(0,y0-y1)+'" fill="'+se.color+'" rx="2" data-i="'+i+'"/>'; y0=y1; });
+    s+='<rect x="'+(g+bw*i)+'" y="0" width="'+bw+'" height="'+(H-b)+'" fill="transparent" data-i="'+i+'" class="cz"/>';
+    if(i%pasL===0) s+='<text x="'+(g+bw*i+bw/2)+'" y="'+(H-12)+'" text-anchor="middle" font-size="11.5" fill="#8a91a2">'+esc(opts.fmtLabel?opts.fmtLabel(l):l)+'</text>';
+  });
+  s+='</svg>'; cible.innerHTML=s;
+  cible.querySelectorAll('.cz').forEach(function(r){ r.addEventListener('mousemove',function(ev){ var i=+r.getAttribute('data-i'); var t='<b>'+esc(opts.fmtBulle?opts.fmtBulle(labels[i]):labels[i])+'</b>';
+    series.slice().reverse().forEach(function(se){ if(se.values[i]>0) t+='<br><i style="background:'+se.color+'"></i>'+esc(se.name)+' : <b>'+eur(se.values[i])+'</b>'; }); t+='<br>Total : <b>'+eur(tot[i])+'</b>'; montrerBulle(t,ev); }); r.addEventListener('mouseleave',cacherBulle); if(opts.clic) { r.style.cursor='pointer'; r.addEventListener('click',function(){opts.clic(labels[+r.getAttribute('data-i')]);}); } });
+}
+
+function anneau(cible, items, opts){
+  opts=opts||{}; var S=opts.taille||190, R=S/2-6, r=R*0.62, tot=somme(items,function(x){return x.value;})||1, a=-Math.PI/2;
+  var s='<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap"><svg viewBox="0 0 '+S+' '+S+'" style="width:'+S+'px;height:'+S+'px;flex:none">';
+  items.forEach(function(it,i){ var f=it.value/tot; if(f<=0)return; var b2=a+f*Math.PI*2; if(f>0.9999)b2=a+Math.PI*2-0.0001; var L=f>0.5?1:0, c=S/2;
+    var p='M'+(c+R*Math.cos(a))+','+(c+R*Math.sin(a))+' A'+R+','+R+' 0 '+L+' 1 '+(c+R*Math.cos(b2))+','+(c+R*Math.sin(b2))+' L'+(c+r*Math.cos(b2))+','+(c+r*Math.sin(b2))+' A'+r+','+r+' 0 '+L+' 0 '+(c+r*Math.cos(a))+','+(c+r*Math.sin(a))+' Z';
+    s+='<path d="'+p+'" fill="'+it.color+'" stroke="#fff" stroke-width="2" data-j="'+i+'" style="cursor:pointer"/>'; a=b2; });
+  s+='<text x="'+S/2+'" y="'+(S/2-2)+'" text-anchor="middle" font-size="19" font-weight="700" fill="#1f2a44">'+esc(opts.centre||eur(tot))+'</text><text x="'+S/2+'" y="'+(S/2+17)+'" text-anchor="middle" font-size="11.5" fill="#8a91a2">'+esc(opts.sousCentre||'au total')+'</text></svg><div style="flex:1;min-width:180px">';
+  items.forEach(function(it,i){ s+='<div style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:14px;'+(it.clic?'cursor:pointer':'')+'" data-j="'+i+'" class="leg"><i style="width:11px;height:11px;border-radius:3px;background:'+it.color+';flex:none"></i><span style="flex:1">'+esc(it.label)+'</span><b>'+eur(it.value)+'</b><span style="color:#8a91a2;width:44px;text-align:right">'+pct(it.value/tot)+'</span></div>'; });
+  s+='</div></div>'; cible.innerHTML=s;
+  cible.querySelectorAll('[data-j]').forEach(function(p){ var it=items[+p.getAttribute('data-j')];
+    p.addEventListener('mousemove',function(ev){ montrerBulle('<b>'+esc(it.label)+'</b><br>'+eur(it.value)+' · '+pct(it.value/tot)+(it.aide?'<br><span style="opacity:.8">'+esc(it.aide)+'</span>':''),ev); });
+    p.addEventListener('mouseleave',cacherBulle); if(it.clic) p.addEventListener('click',it.clic); });
+}
+
+function jauge(cible, f, texte, unite){ // f entre 0 et 1, du rouge (0) au vert (1)
+  f=Math.max(0,Math.min(1,isFinite(f)?f:0)); var W=170,H=100,c=85,R=70,ep=17;
+  function arc(a0,a1,col){ var p0=Math.PI*(1-a0), p1=Math.PI*(1-a1); return '<path d="M'+(c+R*Math.cos(p0))+','+(90-R*Math.sin(p0))+' A'+R+','+R+' 0 0 1 '+(c+R*Math.cos(p1))+','+(90-R*Math.sin(p1))+'" stroke="'+col+'" stroke-width="'+ep+'" fill="none"/>'; }
+  var id='gj'+Math.random().toString(36).slice(2,7);
+  var s='<svg viewBox="0 0 '+W+' '+H+'" style="width:190px;height:112px;margin:0 auto"><defs><linearGradient id="'+id+'" x1="0" x2="1"><stop offset="0" stop-color="#e2582b"/><stop offset=".55" stop-color="#eda13a"/><stop offset="1" stop-color="#3fa564"/></linearGradient></defs>'+arc(0,0.9999,'#eceef2');
+  if(f>0.005) s+=arc(0,Math.min(f,0.9999),'url(#'+id+')');
+  s+='<text x="'+c+'" y="86" text-anchor="middle" font-size="31" font-weight="700" fill="#1f2a44">'+esc(texte)+(unite?'<tspan font-size="15" dx="2">'+esc(unite)+'</tspan>':'')+'</text></svg>';
+  cible.innerHTML=s;
+}
+
+function lignesCategories(cible, items, total, clic){
+  if(!items.length){ cible.innerHTML='<div class="vide">Aucune dépense sur cette période.</div>'; return; }
+  var max=items[0].value||1, s='';
+  items.forEach(function(it,i){ s+='<div class="ligne-cat" data-c="'+esc(it.label)+'"><span class="nom" title="'+esc(it.label)+'">'+esc(it.label)+'</span><div class="barre"><span style="width:'+(it.value/max*100)+'%;background:'+(it.color||PALETTE[i%PALETTE.length])+'"></span></div><span class="val">'+eur(it.value)+(total?' <small style="color:#8a91a2;font-weight:500">'+pct(it.value/total)+'</small>':'')+'</span></div>'; });
+  cible.innerHTML=s; if(clic) cible.querySelectorAll('.ligne-cat').forEach(function(l){ l.addEventListener('click',function(){clic(l.getAttribute('data-c'));}); });
+}
+
+/* ====================== NAVIGATION ====================== */
+var PAGES = [
+  {t:'ACCUEIL'},
+  {id:'accueil', nom:'Tableau de bord', ico:'▦', c:'#e6edfb'},
+  {t:'NOTRE ARGENT'},
+  {id:'evolution', nom:'Évolution et trésorerie', ico:'📈', c:'#e3f4e8'},
+  {id:'charges', nom:'Charges fixes et variables', ico:'⚖️', c:'#fdeedd'},
+  {id:'categories', nom:'Par catégorie', ico:'🗂️', c:'#efe9fb'},
+  {id:'sorties', nom:'Restos et déplacements', ico:'🍽️', c:'#fbe7e4'},
+  {id:'carte', nom:'Carte bancaire', ico:'💳', c:'#e6edfb'},
+  {id:'operations', nom:'Toutes les opérations', ico:'🔎', c:'#f1f1f1'},
+  {t:'LA MAISON'},
+  {id:'', nom:'Travaux et projets', ico:'🛠️', c:'#f1f1f1', avenir:true},
+  {id:'', nom:'Documents et contrats', ico:'📁', c:'#f1f1f1', avenir:true},
+  {t:'AIDE'},
+  {id:'aide', nom:'Comment ça marche', ico:'?', c:'#fdeedd'}
+];
+var pageCourante='accueil', filtreOps={};
+
+function dessinerNav(){
+  var s=''; PAGES.forEach(function(p){ if(p.t){ s+='<h3>'+p.t+'</h3>'; return; }
+    s+='<a class="'+(p.avenir?'avenir':'')+(p.id===pageCourante?' actif':'')+'" '+(p.avenir?'':'onclick="aller(\''+p.id+'\')"')+'><span class="ico" style="background:'+p.c+'">'+p.ico+'</span>'+esc(p.nom)+(p.avenir?'<small>à venir</small>':'')+'</a>'; });
+  el('nav').innerHTML=s;
+}
+function aller(id, filtre){ if(!D){ return; } pageCourante=id; if(filtre!==undefined) filtreOps=filtre||{}; dessinerNav(); el('page').scrollTop=0; RENDUS[id](); try{ google.script.history.replace(null,null,id); }catch(e){} }
+function zoomer(s){ var t=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--taille'))||15; t=Math.max(12,Math.min(20,t+s)); document.documentElement.style.setProperty('--taille',t+'px'); try{localStorage.setItem('taille',t);}catch(e){} RENDUS[pageCourante](); }
+
+function puces(){
+  var nbM=D.mois.length;
+  el('puces').innerHTML='<span class="puce"><b>'+D.ops.length+'</b> opérations</span><span class="puce"><b>'+nbM+'</b> mois : '+nomMois(D.mois[0])+' → '+nomMois(D.mois[nbM-1])+'</span><span class="puce" title="Lecture du classeur historique_cic">↻ '+esc(D.lu)+'</span>'+(D.soldeCompte?'<span class="puce" title="Solde indiqué par le CIC dans le dernier export">Sur le compte : <b>'+eur(D.soldeCompte.montant)+'</b> au '+D.soldeCompte.date.split('-').reverse().join('/')+'</span>':'')+(D.demo?'<span class="puce" style="background:#fff4e5;border-color:#f4cfa9">Données de démonstration</span>':'');
+}
+
+/* ====================== PAGES ====================== */
+var RENDUS = {};
+
+RENDUS.accueil = function(){
+  var d12=derniersMois(12), o12=opsDe(d12);
+  var rev=somme(o12,function(o){return o.cre;}), dep=somme(o12,function(o){return o.deb;});
+  var inc=somme(o12,function(o){return o.nature==='Incompressible'?o.deb:0;});
+  var moisCourant=D.mois[D.mois.length-1], pMc=D.parMois[moisCourant];
+  var precedents=D.mois.slice(-13,-1), moyDep=precedents.length?somme(precedents,function(k){return D.parMois[k].dep;})/precedents.length:0;
+  var epargne=rev>0?(rev-dep)/rev:0;
+  var auj=new Date(), jour=auj.getDate();
+  var h='<div class="surtitre">Aujourd\'hui · '+auj.getDate()+' '+MOIS_LONG[auj.getMonth()]+' '+auj.getFullYear()+'</div><h2>Bonjour Fred et Gwen</h2>';
+  h+='<div class="grille g4">'+
+    '<div class="carte compteur clic" onclick="aller(\'evolution\')"><div id="j1"></div><div class="titre">Ce qui reste après les dépenses</div><div class="sous">sur les 12 derniers mois : '+eur(rev-dep)+' sur '+eur(rev)+' de rentrées</div></div>'+
+    '<div class="carte compteur clic" onclick="aller(\'charges\')"><div id="j2"></div><div class="titre">Charges incompressibles</div><div class="sous">part des dépenses des 12 derniers mois ('+eur(inc)+'). Plus c\'est bas, plus on a de marge.</div></div>'+
+    '<div class="carte compteur clic" onclick="aller(\'operations\',{mois:\''+moisCourant+'\'})"><div id="j3"></div><div class="titre">Dépenses de '+MOIS_LONG[+moisCourant.slice(5)-1]+'</div><div class="sous">'+eur(pMc.dep)+' contre '+eur(moyDep)+' en moyenne par mois'+(moisCourant===auj.toISOString().slice(0,7)?' (mois en cours, au '+jour+')':'')+'</div></div>'+
+    '<div class="carte compteur clic" onclick="aller(\'evolution\')"><div id="j4"></div><div class="titre">Rentrées / dépenses</div><div class="sous">100 % = équilibre. Au-dessus, la trésorerie monte ; en dessous, elle baisse.</div></div>'+
+  '</div>';
+  // Graphique principal 36 mois
+  h+='<h4>Rentrées, dépenses et solde <span>les 3 dernières années, mois par mois · survolez la courbe pour le détail</span></h4><div class="carte"><div class="entete-graphe"><div class="legende" id="leg1"></div><div class="onglets" id="vue1"><button data-v="mois" class="actif">Mois par mois</button><button data-v="cumul">Argent sur le compte</button></div></div><div id="g1"></div></div>';
+  // Points d'attention
+  h+='<h4>Les points d\'attention <span>calculés automatiquement</span></h4><div class="grille g3" id="prios"></div>';
+  // Où va l'argent
+  h+='<h4>Où va l\'argent <span>12 derniers mois · un clic ouvre le détail</span></h4><div class="grille g2"><div class="carte"><div class="entete-graphe"><b>Par nature de charge</b></div><div id="a1"></div></div><div class="carte"><div class="entete-graphe"><b>Les 8 premiers postes</b></div><div id="a2"></div></div></div>';
+  // Tuiles
+  var sorties=somme(o12,function(o){return SORTIES.indexOf(o.c)>=0?o.deb:0;}) + somme(D.cartes.filter(function(c){return d12.indexOf(c.mois)>=0&&SORTIES.indexOf(c.c)>=0;}),function(c){return c.m;});
+  var frais=somme(o12,function(o){return o.c==='Frais bancaires'?o.deb:0;});
+  var negatifs=d12.filter(function(k){return D.parMois[k].solde<0;}).length;
+  var recurrent=somme(o12,function(o){return o.rythme==='Récurrente'?o.deb:0;});
+  h+='<div class="grille g4" style="margin-top:16px">'+
+    tuile(eur(dep/Math.max(1,d12.length)),'dépensés en moyenne par mois','charges')+
+    tuile(eur(recurrent/Math.max(1,d12.length)),'de charges récurrentes par mois','charges')+
+    tuile(negatifs+' <small>mois sur '+d12.length+'</small>','où l\'on a dépensé plus que rentré','evolution', negatifs>d12.length/2?'rouge':'')+
+    tuile(eur(frais),'de frais bancaires sur 12 mois','categories', frais>100?'rouge':'')+
+  '</div>';
+  el('page').innerHTML=h;
+  jauge(el('j1'), epargne/0.2, Math.round(epargne*100), '%');
+  jauge(el('j2'), 1-(dep?inc/dep:0), Math.round(dep?inc/dep*100:0), '%');
+  var rDep=moyDep?pMc.dep/moyDep:0; jauge(el('j3'), 1.5-rDep, Math.round(rDep*100), '%');
+  var cou=dep?rev/dep:0; jauge(el('j4'), (cou-0.8)/0.4, Math.round(cou*100), '%');
+  // Graphique principal
+  var m36=derniersMois(36), vue='mois', caches={};
+  function dessine(){
+    var series = vue==='mois' ? [
+      {name:'Rentrées',color:'#3fa564',values:m36.map(function(k){return D.parMois[k].rev;})},
+      {name:'Dépenses',color:'#e2582b',values:m36.map(function(k){return D.parMois[k].dep;})},
+      {name:'Rentrées − dépenses du mois',color:'#3d6bd8',values:m36.map(function(k){return D.parMois[k].solde;}),aire:true,dash:false,epais:2}
+    ] : [ D.soldeCompte ? {name:'Argent sur le compte (fin de mois)',color:'#3d6bd8',values:m36.map(function(k){return D.parMois[k].compte;}),aire:true,epais:2.8}
+        : {name:'Trésorerie cumulée depuis le début',color:'#3d6bd8',values:m36.map(function(k){return D.parMois[k].cumul-(D.parMois[m36[0]].cumul-D.parMois[m36[0]].solde);}),aire:true,epais:2.8} ];
+    series.forEach(function(s){s.cache=!!caches[s.name];});
+    el('leg1').innerHTML=series.map(function(s){return '<label><input type="checkbox" '+(s.cache?'':'checked')+' data-n="'+esc(s.name)+'" style="accent-color:'+s.color+'"><i style="background:'+s.color+'"></i>'+esc(s.name)+'</label>';}).join('');
+    el('leg1').querySelectorAll('input').forEach(function(c){c.onchange=function(){caches[c.getAttribute('data-n')]=!c.checked;dessine();};});
+    courbes(el('g1'), m36, series, {h:320, fmtLabel:function(k){return nomMois(k,true);}, fmtBulle:function(k){return nomMois(k);}});
+  }
+  el('vue1').querySelectorAll('button').forEach(function(b){ b.onclick=function(){ vue=b.getAttribute('data-v'); el('vue1').querySelectorAll('button').forEach(function(x){x.classList.toggle('actif',x===b);}); dessine(); }; });
+  dessine();
+  // Nature
+  var nat=totalPar(o12.filter(function(o){return o.deb>0;}),'nature','deb');
+  anneau(el('a1'), ['Incompressible','Ajustable','Compressible'].map(function(k){return {label:k,value:nat[k]||0,color:COULEUR_NATURE[k],aide:TEXTE_NATURE[k],clic:function(){aller('charges');}};}), {centre:eur(dep),sousCentre:'dépensés en 12 mois'});
+  var cats=trier(totalPar(o12,'c','deb')).slice(0,8);
+  lignesCategories(el('a2'), cats, dep, function(c){ aller('operations',{c:c, periode:'12'}); });
+  // Points d'attention
+  el('prios').innerHTML=pointsAttention().map(function(p){return '<div class="carte prio clic" onclick="'+p.go+'"><span class="ico" style="background:'+p.fond+'">'+p.ico+'</span><div><b>'+esc(p.t)+'</b><p>'+p.d+'</p></div></div>';}).join('');
+};
+
+function tuile(chiffre, texte, page, classe){ return '<div class="carte tuile clic" onclick="aller(\''+page+'\')"><div class="chiffre '+(classe||'')+'">'+chiffre+'</div><div class="sous">'+texte+'</div></div>'; }
+
+function pointsAttention(){
+  var r=[], ans=D.annees, an=ans[ans.length-1], prec=ans[ans.length-2];
+  var moisAn=D.mois.filter(function(k){return k.slice(0,4)===an;}).map(function(k){return k.slice(5);});
+  if(prec){ // même période de l'année précédente
+    var a1=D.ops.filter(function(o){return o.an===an;}), a0=D.ops.filter(function(o){return o.an===prec && moisAn.indexOf(o.mois.slice(5))>=0;});
+    var t1=totalPar(a1,'c','deb'), t0=totalPar(a0,'c','deb'), pire=null;
+    Object.keys(t1).forEach(function(c){ var dlt=t1[c]-(t0[c]||0); if(!pire||dlt>pire.d) pire={c:c,d:dlt}; });
+    if(pire&&pire.d>50) r.push({ico:'↗',fond:'#fbe7e4',t:'« '+pire.c+' » augmente',d:'+'+eur(pire.d)+' en '+an+' par rapport à la même période de '+prec+' ('+eur(t1[pire.c])+' contre '+eur(t0[pire.c]||0)+').',go:"aller('operations',{c:'"+pire.c.replace(/'/g,"\\'")+"',an:'"+an+"'})"});
+    var dep1=somme(a1,function(o){return o.deb;}), dep0=somme(a0,function(o){return o.deb;});
+    if(dep0) r.push({ico:dep1>dep0?'⚠':'✓',fond:dep1>dep0?'#fdeedd':'#e3f4e8',t:'Dépenses '+an+' : '+(dep1>dep0?'+':'')+pct((dep1-dep0)/dep0),d:eur(dep1)+' depuis janvier, contre '+eur(dep0)+' sur la même période de '+prec+'.',go:"aller('evolution')"});
+  }
+  var frais=D.ops.filter(function(o){return o.c==='Frais bancaires'&&o.deb>0&&/LETTRE|INTERET|AGIO|COMMISSION/i.test(o.l);});
+  if(frais.length) r.push({ico:'€',fond:'#fdeedd',t:'Frais de découvert : '+eur(somme(frais,function(o){return o.deb;})),d:frais.length+' frais (courriers, intérêts…) liés à un compte à découvert depuis '+nomMois(D.mois[0])+'. Évitables.',go:"aller('operations',{c:'Frais bancaires'})"});
+  var abos=recurrentes().filter(function(x){return NATURE[x.c]==='Ajustable';});
+  if(abos.length) r.push({ico:'↻',fond:'#efe9fb',t:abos.length+' abonnements renégociables',d:eur(somme(abos,function(x){return x.moyen;}))+' par mois au total (box, alarme, abonnements…). À comparer de temps en temps.',go:"aller('charges')"});
+  var nonDet=D.ops.filter(function(o){return /^À préciser/.test(o.e);});
+  if(nonDet.length) r.push({ico:'?',fond:'#f1f1f1',t:nonDet.length+' opérations sans explication',d:'À expliquer en ajoutant une règle dans regles_libelles.csv.',go:"aller('operations',{q:'À préciser'})"});
+  return r.slice(0,3);
+}
+
+function recurrentes(){
+  var g={}; D.ops.forEach(function(o){ if(o.deb>0&&o.rythme==='Récurrente'&&o.c!=='Carte bancaire'){ var x=g[o.k]=g[o.k]||{k:o.k,c:o.c,e:o.e,ops:[],mois:{}}; x.ops.push(o); x.mois[o.mois]=1; x.e=o.e; } });
+  var nbMois=D.mois.length;
+  return Object.keys(g).map(function(k){ var x=g[k], dern=x.ops[x.ops.length-1]; var actifs=Object.keys(x.mois).length;
+    var debut=x.ops[0].mois, i0=D.mois.indexOf(debut), span=Math.max(1,D.mois.length-i0);
+    var parMoisN=x.ops.length/actifs; return {k:k,c:x.c,e:x.e+(parMoisN>1.5?' · '+Math.round(parMoisN)+' prélèvements par mois':''),n:x.ops.length,mois:actifs,moyen:somme(x.ops,function(o){return o.deb;})/span, dernier:dern.d, montant:dern.deb, actif: D.mois.indexOf(dern.mois)>=nbMois-2};
+  }).filter(function(x){return x.actif;}).sort(function(a,b){return b.moyen-a.moyen;});
+}
+
+RENDUS.evolution = function(){
+  var h='<div class="surtitre">Notre argent</div><h2>Évolution et trésorerie</h2>';
+  h+='<div class="carte"><div class="entete-graphe"><b>Rentrées, dépenses et solde</b><div class="legende" id="leg"></div><div class="onglets" id="per"><button data-p="12">12 mois</button><button data-p="24">24 mois</button><button data-p="36" class="actif">36 mois</button><button data-p="0">Tout</button></div></div><div id="g"></div></div>';
+  h+='<h4>La trésorerie monte-t-elle ou baisse-t-elle ? <span>'+(D.soldeCompte?'argent réellement sur le compte en fin de mois, recalculé à partir du solde CIC du '+D.soldeCompte.date.split('-').reverse().join('/')+' ('+eur(D.soldeCompte.montant)+')':'solde cumulé : on additionne chaque mois (rentrées − dépenses)')+'</span></h4><div class="carte"><div id="gc"></div><div id="gcTexte" class="sous" style="margin-top:8px"></div></div>';
+  h+='<h4>Année par année</h4><div class="carte"><table id="tab"></table></div>';
+  el('page').innerHTML=h;
+  var per=36, caches={};
+  function dessine(){
+    var m=per?derniersMois(per):D.mois.slice();
+    var series=[{name:'Rentrées',color:'#3fa564',values:m.map(function(k){return D.parMois[k].rev;})},{name:'Dépenses',color:'#e2582b',values:m.map(function(k){return D.parMois[k].dep;})},{name:'Rentrées − dépenses du mois',color:'#3d6bd8',values:m.map(function(k){return D.parMois[k].solde;}),aire:true,epais:2}];
+    series.forEach(function(s){s.cache=!!caches[s.name];});
+    el('leg').innerHTML=series.map(function(s){return '<label><input type="checkbox" '+(s.cache?'':'checked')+' data-n="'+s.name+'" style="accent-color:'+s.color+'"><i style="background:'+s.color+'"></i>'+s.name+'</label>';}).join('');
+    el('leg').querySelectorAll('input').forEach(function(c){c.onchange=function(){caches[c.getAttribute('data-n')]=!c.checked;dessine();};});
+    courbes(el('g'), m, series, {h:330, fmtLabel:function(k){return nomMois(k,true);}, fmtBulle:function(k){return nomMois(k);}});
+    var base=D.parMois[m[0]].cumul-D.parMois[m[0]].solde;
+    var valeurs=D.soldeCompte?m.map(function(k){return D.parMois[k].compte;}):m.map(function(k){return D.parMois[k].cumul-base;});
+    courbes(el('gc'), m, [{name:D.soldeCompte?'Argent sur le compte':'Trésorerie cumulée',color:'#3d6bd8',values:valeurs,aire:true,epais:2.8}], {h:240, fmtLabel:function(k){return nomMois(k,true);}, fmtBulle:function(k){return nomMois(k);}});
+    if(D.soldeCompte){ var v0=valeurs[0], v1=valeurs[valeurs.length-1], mini=Math.min.apply(null,valeurs), kMin=m[valeurs.indexOf(mini)];
+      el('gcTexte').innerHTML='Fin '+nomMois(m[0])+' : <b>'+eur(v0)+'</b> · aujourd\'hui : <b>'+eur(v1)+'</b> · '+(v1>=v0?'<b class="vert">en hausse de '+eur(v1-v0)+'</b>':'<b class="rouge">en baisse de '+eur(v0-v1)+'</b>')+' sur la période · point le plus bas : '+eur(mini)+' fin '+nomMois(kMin)+'.'; }
+    else el('gcTexte').innerHTML='Courbe relative : elle part de 0, ce n\'est pas le solde du compte.';
+  }
+  el('per').querySelectorAll('button').forEach(function(b){ b.onclick=function(){ per=+b.getAttribute('data-p'); el('per').querySelectorAll('button').forEach(function(x){x.classList.toggle('actif',x===b);}); dessine(); }; });
+  dessine();
+  var t='<tr><th>Année</th><th class="n">Rentrées</th><th class="n">Dépenses</th><th class="n">Solde</th><th class="n">Dont incompressible</th><th class="n">Moyenne dépensée / mois</th><th>Période</th></tr>';
+  D.annees.forEach(function(a){ var ms=D.mois.filter(function(k){return k.slice(0,4)===a;}); var o=opsDe(ms); var r=somme(o,function(x){return x.cre;}), dp=somme(o,function(x){return x.deb;}), inc=somme(o,function(x){return x.nature==='Incompressible'?x.deb:0;});
+    t+='<tr><td><b>'+a+'</b></td><td class="n vert">'+eur(r)+'</td><td class="n rouge">'+eur(dp)+'</td><td class="n '+(r-dp<0?'rouge':'vert')+'"><b>'+eur(r-dp)+'</b></td><td class="n">'+eur(inc)+' <small style="color:#8a91a2">'+pct(dp?inc/dp:0)+'</small></td><td class="n">'+eur(dp/ms.length)+'</td><td>'+nomMois(ms[0])+' → '+nomMois(ms[ms.length-1])+' ('+ms.length+' mois)</td></tr>'; });
+  el('tab').innerHTML=t;
+};
+
+RENDUS.charges = function(){
+  var d12=derniersMois(12), o12=opsDe(d12).filter(function(o){return o.deb>0;}), dep=somme(o12,function(o){return o.deb;});
+  var h='<div class="surtitre">Notre argent</div><h2>Charges fixes et variables</h2>';
+  h+='<div class="grille g3">'+['Incompressible','Ajustable','Compressible'].map(function(n){ var v=somme(o12,function(o){return o.nature===n?o.deb:0;}); return '<div class="carte"><span class="etiquette '+({'Incompressible':'e-inc','Ajustable':'e-aju','Compressible':'e-com'})[n]+'">'+n+'</span><div class="chiffre" style="margin-top:8px">'+eur(v/d12.length)+' <small>/ mois</small></div><div class="sous" style="color:var(--doux);font-size:14px">'+pct(dep?v/dep:0)+' des dépenses · '+TEXTE_NATURE[n]+'</div></div>'; }).join('')+'</div>';
+  h+='<div class="grille g2" style="margin-top:16px"><div class="carte"><div class="entete-graphe"><b>Récurrentes ou ponctuelles ?</b></div><div id="r1"></div><p class="note" style="margin-top:12px">Récurrente : le même libellé revient au moins 3 mois différents, pour un montant à peu près stable (prêt, assurances, box, relevé carte…). Ponctuelle : achat, travaux, chèque, dépense exceptionnelle.</p></div><div class="carte"><div class="entete-graphe"><b>Chaque mois, par nature</b><span style="color:var(--doux);font-size:13.5px">24 derniers mois</span></div><div id="r2"></div></div></div>';
+  h+='<h4>Charges récurrentes détectées <span>toujours actives · montant moyen ramené au mois</span></h4><div class="carte"><table id="rec"></table></div>';
+  h+='<h4>Dépenses ponctuelles importantes <span>12 derniers mois, plus de 150 €</span></h4><div class="carte"><table id="pon"></table></div>';
+  h+='<p class="note" style="margin-top:16px">Les catégories sont classées dans le haut du fichier du site (bloc « NATURE »). Exemple : si vous estimez que « Courses alimentaires » est incompressible, il suffit de changer le mot à cet endroit.</p>';
+  el('page').innerHTML=h;
+  var ry=totalPar(o12,'rythme','deb');
+  anneau(el('r1'), [{label:'Récurrentes',value:ry['Récurrente']||0,color:'#8a63d2'},{label:'Ponctuelles',value:ry['Ponctuelle']||0,color:'#c9cdd6'}], {centre:eur(dep), sousCentre:'en 12 mois'});
+  var m24=derniersMois(24);
+  colonnes(el('r2'), m24, [{name:'Incompressible',color:COULEUR_NATURE.Incompressible,values:m24.map(function(k){return D.parMois[k].inc;})},{name:'Ajustable',color:COULEUR_NATURE.Ajustable,values:m24.map(function(k){return D.parMois[k].aju;})},{name:'Compressible',color:COULEUR_NATURE.Compressible,values:m24.map(function(k){return D.parMois[k].com;})}], {h:240, fmtLabel:function(k){return nomMois(k,true);}, fmtBulle:function(k){return nomMois(k);}, clic:function(k){aller('operations',{mois:k});}});
+  var rec=recurrentes(), t='<tr><th>Charge</th><th>Catégorie</th><th>Nature</th><th class="n">Dernier montant</th><th class="n">Moyenne / mois</th><th>Dernière fois</th></tr>';
+  rec.forEach(function(x){ var n=NATURE[x.c]||'Compressible'; t+='<tr><td>'+esc(x.e)+'</td><td>'+esc(x.c)+'</td><td><span class="etiquette '+({'Incompressible':'e-inc','Ajustable':'e-aju','Compressible':'e-com'})[n]+'">'+n+'</span></td><td class="n">'+eur2(x.montant)+'</td><td class="n"><b>'+eur(x.moyen)+'</b></td><td>'+dateFr(x.dernier)+'</td></tr>'; });
+  t+='<tr><td colspan="4"><b>Total des charges récurrentes (hors carte)</b></td><td class="n"><b>'+eur(somme(rec,function(x){return x.moyen;}))+'</b></td><td></td></tr>';
+  el('rec').innerHTML=t;
+  var pon=o12.filter(function(o){return o.rythme==='Ponctuelle'&&o.deb>=150;}).sort(function(a,b){return b.deb-a.deb;});
+  el('pon').innerHTML=pon.length?'<tr><th>Date</th><th>Explication</th><th>Catégorie</th><th class="n">Montant</th></tr>'+pon.map(function(o){return '<tr><td>'+dateFr(o.d)+'</td><td>'+esc(o.e)+'<br><small style="color:#8a91a2">'+esc(o.l)+'</small></td><td>'+esc(o.c)+'</td><td class="n rouge"><b>'+eur2(o.deb)+'</b></td></tr>';}).join(''):'<tr><td class="vide">Aucune dépense ponctuelle de plus de 150 € sur 12 mois.</td></tr>';
+};
+
+RENDUS.categories = function(){
+  var h='<div class="surtitre">Notre argent</div><h2>Par catégorie</h2><div class="filtres"><select id="an"></select><span style="color:var(--doux);font-size:14px">Un clic sur une catégorie ouvre ses opérations.</span></div>';
+  h+='<div class="grille g2"><div class="carte"><div class="entete-graphe"><b>Dépenses</b></div><div id="c1"></div></div><div class="carte"><div class="entete-graphe"><b>Rentrées</b></div><div id="c2"></div></div></div>';
+  h+='<h4>Une catégorie dans le temps</h4><div class="carte"><div class="filtres"><select id="cat"></select></div><div id="c3"></div></div>';
+  el('page').innerHTML=h;
+  var sa=el('an'); sa.innerHTML='<option value="12">12 derniers mois</option>'+D.annees.slice().reverse().map(function(a){return '<option value="'+a+'">'+a+'</option>';}).join('')+'<option value="tout">Tout l\'historique</option>';
+  function ops(){ var v=sa.value; return v==='12'?opsDe(derniersMois(12)):v==='tout'?D.ops:D.ops.filter(function(o){return o.an===v;}); }
+  function dessine(){ var o=ops(), td=somme(o,function(x){return x.deb;}), tc=somme(o,function(x){return x.cre;});
+    var f=function(c){ var x={c:c}; if(sa.value==='12')x.periode='12'; else if(sa.value!=='tout')x.an=sa.value; aller('operations',x); };
+    lignesCategories(el('c1'), trier(totalPar(o,'c','deb')).map(function(it){it.color=COULEUR_NATURE[NATURE[it.label]||'Compressible'];return it;}), td, f);
+    lignesCategories(el('c2'), trier(totalPar(o,'c','cre')).map(function(it,i){it.color=['#3fa564','#3d6bd8','#2fa3b5','#8a63d2'][i%4];return it;}), tc, f); }
+  sa.onchange=dessine; dessine();
+  var sc=el('cat'); sc.innerHTML=D.categories.map(function(c){return '<option>'+esc(c)+'</option>';}).join(''); sc.value=D.categories.indexOf('Courses alimentaires')>=0?'Courses alimentaires':(trier(totalPar(D.ops,'c','deb'))[0]||{}).label;
+  function dessine2(){ var c=sc.value, m=D.mois; var v=m.map(function(k){return somme(D.ops.filter(function(o){return o.mois===k&&o.c===c;}),function(o){return o.deb+o.cre;}) + somme(D.cartes.filter(function(x){return x.mois===k&&x.c===c;}),function(x){return x.m;});});
+    colonnes(el('c3'), m, [{name:c,color:'#3d6bd8',values:v}], {h:230, fmtLabel:function(k){return nomMois(k,true);}, fmtBulle:function(k){return nomMois(k);}, clic:function(k){aller('operations',{c:c,mois:k});}}); }
+  sc.onchange=dessine2; dessine2();
+};
+
+RENDUS.sorties = function(){
+  var cats=SORTIES.concat(['Retrait d\'espèces']);
+  var h='<div class="surtitre">Notre argent</div><h2>Restos et déplacements</h2>';
+  h+='<p class="note">Le CIC regroupe les paiements par carte en une seule ligne « RELEVE CARTE » par mois. Le détail commerçant par commerçant n\'existe que pour les relevés exportés avec la case « Dépenses cartes » : cette page s\'enrichit donc mois après mois, au fil des exports.</p>';
+  var dc=D.cartes, tot={}; cats.forEach(function(c){tot[c]=0;});
+  dc.forEach(function(x){ if(tot[x.c]!==undefined) tot[x.c]+=x.m; }); D.ops.forEach(function(o){ if(tot[o.c]!==undefined) tot[o.c]+=o.deb; });
+  var ico={'Restaurants et repas':'🍽️','Transports':'🚕','Carburant et voiture':'⛽','Retrait d\'espèces':'💶'};
+  h+='<div class="grille g4" style="margin-top:16px">'+cats.map(function(c){return '<div class="carte tuile clic" onclick="aller(\'operations\',{c:\''+c.replace(/'/g,"\\'")+'\'})"><div style="font-size:22px">'+ico[c]+'</div><div class="chiffre">'+eur(tot[c])+'</div><div class="sous">'+esc(c)+' · depuis le début des données</div></div>';}).join('')+'</div>';
+  var uber=dc.filter(function(x){return /pour Fred/.test(x.e);});
+  h+='<div class="grille g2" style="margin-top:16px"><div class="carte"><div class="entete-graphe"><b>Par mois (détail carte + retraits)</b></div><div id="s1"></div></div><div class="carte"><div class="entete-graphe"><b>Où ?</b><span style="color:var(--doux);font-size:13.5px">détail des paiements carte</span></div><div id="s2"></div></div></div>';
+  h+='<h4>Courses Uber de Fred <span>3e mardi du mois et mercredi suivant</span></h4><div class="carte">'+(uber.length?'<div class="chiffre">'+uber.length+' <small>course'+(uber.length>1?'s':'')+' · '+eur2(somme(uber,function(x){return x.m;}))+'</small></div><table style="margin-top:10px"><tr><th>Date</th><th>Libellé</th><th class="n">Montant</th></tr>'+uber.map(function(x){return '<tr><td>'+dateFr(x.d)+'</td><td>'+esc(x.l)+'</td><td class="n">'+eur2(x.m)+'</td></tr>';}).join('')+'</table>':'<div class="vide">Aucune course repérée dans le détail carte disponible.</div>')+'</div>';
+  el('page').innerHTML=h;
+  var ms=D.mois.slice(-12), cols=['#d9493b','#3d6bd8','#e3b23c','#8a91a2'];
+  colonnes(el('s1'), ms, cats.map(function(c,i){ return {name:c,color:cols[i],values:ms.map(function(k){ return somme(dc.filter(function(x){return x.mois===k&&x.c===c;}),function(x){return x.m;})+somme(D.ops.filter(function(o){return o.mois===k&&o.c===c;}),function(o){return o.deb;}); })}; }), {h:240, fmtLabel:function(k){return nomMois(k,true);}, fmtBulle:function(k){return nomMois(k);}});
+  var lieux={}; dc.filter(function(x){return SORTIES.indexOf(x.c)>=0;}).forEach(function(x){ var n=x.l.replace(/\s+\d.*$/,'').replace(/\s{2,}.*/,'').trim(); lieux[n]=(lieux[n]||0)+x.m; });
+  lignesCategories(el('s2'), trier(lieux).slice(0,10), 0, function(n){ aller('carte',{q:n}); });
+};
+
+RENDUS.carte = function(){
+  var h='<div class="surtitre">Notre argent</div><h2>Carte bancaire</h2>';
+  var rc=D.ops.filter(function(o){return o.c==='Carte bancaire';}), m12=derniersMois(12);
+  var t12=somme(rc.filter(function(o){return m12.indexOf(o.mois)>=0;}),function(o){return o.deb;});
+  h+='<div class="grille g3"><div class="carte tuile"><div class="chiffre">'+eur(t12/12)+'</div><div class="sous">par mois en moyenne sur la carte (12 derniers mois)</div></div><div class="carte tuile"><div class="chiffre">'+D.cartes.length+'</div><div class="sous">paiements détaillés disponibles</div></div><div class="carte tuile"><div class="chiffre">'+eur(somme(D.cartes,function(x){return x.m;}))+'</div><div class="sous">total des paiements détaillés</div></div></div>';
+  h+='<div class="grille g2" style="margin-top:16px"><div class="carte"><div class="entete-graphe"><b>Total carte prélevé chaque mois</b></div><div id="k1"></div></div><div class="carte"><div class="entete-graphe"><b>Paiements détaillés par catégorie</b></div><div id="k2"></div></div></div>';
+  h+='<h4>Détail des paiements</h4><div class="carte"><div class="filtres"><input id="kq" placeholder="Rechercher un commerçant, une catégorie…" value="'+esc(filtreOps.q||'')+'"></div><div class="defile"><table id="kt"></table></div></div>';
+  el('page').innerHTML=h; filtreOps={};
+  var m24=derniersMois(24);
+  colonnes(el('k1'), m24, [{name:'Relevé carte',color:'#3d6bd8',values:m24.map(function(k){return somme(rc.filter(function(o){return o.mois===k;}),function(o){return o.deb;});})}], {h:230, fmtLabel:function(k){return nomMois(k,true);}, fmtBulle:function(k){return nomMois(k);}});
+  anneau(el('k2'), trier(totalPar(D.cartes,'c','m')).map(function(it,i){it.color=PALETTE[i%PALETTE.length];return it;}), {sousCentre:'détaillés'});
+  function liste(){ var q=el('kq').value.toLowerCase(); var l=D.cartes.filter(function(x){return !q||(x.l+' '+x.e+' '+x.c+' '+x.p).toLowerCase().indexOf(q)>=0;}).slice().reverse();
+    el('kt').innerHTML='<tr><th>Date</th><th>Commerçant</th><th>En clair</th><th>Catégorie</th><th>Prélevé fin</th><th class="n">Montant</th></tr>'+l.map(function(x){return '<tr><td>'+dateFr(x.d)+'</td><td>'+esc(x.l)+'</td><td>'+esc(x.e)+'</td><td>'+esc(x.c)+'</td><td>'+esc(x.p)+'</td><td class="n">'+eur2(x.m)+'</td></tr>';}).join('')+'<tr><td colspan="5"><b>'+l.length+' paiements</b></td><td class="n"><b>'+eur2(somme(l,function(x){return x.m;}))+'</b></td></tr>'; }
+  el('kq').oninput=liste; liste();
+};
+
+RENDUS.operations = function(){
+  var f=filtreOps; filtreOps={};
+  var h='<div class="surtitre">Notre argent</div><h2>Toutes les opérations</h2>';
+  h+='<div class="carte"><div class="filtres"><input id="q" placeholder="Rechercher : libellé, explication, montant…" value="'+esc(f.q||'')+'"><select id="fa"><option value="">Toutes les années</option><option value="12">12 derniers mois</option>'+D.annees.slice().reverse().map(function(a){return '<option>'+a+'</option>';}).join('')+'</select><select id="fm"><option value="">Tous les mois</option>'+D.mois.slice().reverse().map(function(k){return '<option value="'+k+'">'+nomMois(k)+'</option>';}).join('')+'</select><select id="fc"><option value="">Toutes les catégories</option>'+D.categories.map(function(c){return '<option>'+esc(c)+'</option>';}).join('')+'</select><select id="ft"><option value="">Dépenses et rentrées</option><option value="dep">Dépenses</option><option value="rev">Rentrées</option><option value="Incompressible">Incompressibles</option><option value="Ajustable">Ajustables</option><option value="Compressible">Compressibles</option><option value="Récurrente">Récurrentes</option><option value="Ponctuelle">Ponctuelles</option></select></div><div id="tot" style="margin-bottom:10px;font-size:14px;color:var(--doux)"></div><div class="defile"><table id="t"></table></div></div>';
+  el('page').innerHTML=h;
+  el('fa').value=f.an||(f.periode||''); el('fm').value=f.mois||''; el('fc').value=f.c||'';
+  var tri={k:'d',s:-1};
+  function liste(){
+    var q=el('q').value.toLowerCase().trim(), a=el('fa').value, m=el('fm').value, c=el('fc').value, t=el('ft').value, m12=derniersMois(12);
+    var l=D.ops.filter(function(o){
+      if(a==='12'&&m12.indexOf(o.mois)<0)return false; if(a&&a!=='12'&&o.an!==a)return false; if(m&&o.mois!==m)return false; if(c&&o.c!==c)return false;
+      if(t==='dep'&&!(o.deb>0))return false; if(t==='rev'&&!(o.cre>0))return false; if(t&&t!=='dep'&&t!=='rev'&&o.nature!==t&&o.rythme!==t)return false;
+      if(q){ var txt=(o.l+' '+o.e+' '+o.c+' '+dateFr(o.d)+' '+(o.deb||o.cre).toFixed(2).replace('.',',')).toLowerCase(); if(txt.indexOf(q)<0)return false; }
+      return true; });
+    l.sort(function(x,y){ var vx=tri.k==='m'?(x.cre-x.deb):x[tri.k], vy=tri.k==='m'?(y.cre-y.deb):y[tri.k]; return (vx<vy?-1:vx>vy?1:0)*tri.s; });
+    var td=somme(l,function(o){return o.deb;}), tc=somme(l,function(o){return o.cre;});
+    el('tot').innerHTML='<b>'+l.length+'</b> opérations · dépenses <b class="rouge">'+eur2(td)+'</b> · rentrées <b class="vert">'+eur2(tc)+'</b> · solde <b>'+eur2(tc-td)+'</b>';
+    var s='<tr><th data-k="d">Date</th><th data-k="e">Explication en clair</th><th data-k="c">Catégorie</th><th>Type</th><th class="n" data-k="m">Montant</th></tr>';
+    l.slice(0,800).forEach(function(o){ var et=o.cre>0?'<span class="etiquette e-rev">Rentrée</span>':'<span class="etiquette '+({'Incompressible':'e-inc','Ajustable':'e-aju','Compressible':'e-com'})[o.nature]+'">'+o.nature+'</span> <span class="etiquette '+(o.rythme==='Récurrente'?'e-rec':'e-pon')+'">'+o.rythme+'</span>';
+      s+='<tr><td style="white-space:nowrap">'+dateFr(o.d)+'</td><td>'+esc(o.e)+'<br><small style="color:#8a91a2">'+esc(o.l)+'</small></td><td>'+esc(o.c)+'</td><td>'+et+'</td><td class="n '+(o.cre>0?'vert':'rouge')+'"><b>'+(o.cre>0?'+'+eur2(o.cre):'−'+eur2(o.deb))+'</b></td></tr>'; });
+    if(l.length>800) s+='<tr><td colspan="5" class="vide">… '+(l.length-800)+' opérations de plus : affinez la recherche.</td></tr>';
+    el('t').innerHTML=s;
+    el('t').querySelectorAll('th[data-k]').forEach(function(th){ th.onclick=function(){ var k=th.getAttribute('data-k'); tri.s=tri.k===k?-tri.s:(k==='d'?-1:1); tri.k=k; liste(); }; });
+  }
+  ['q','fa','fm','fc','ft'].forEach(function(id){ el(id).oninput=liste; el(id).onchange=liste; });
+  liste();
+};
+
+RENDUS.aide = function(){
+  var h='<div class="surtitre">Aide</div><h2>Comment ça marche</h2><div class="grille g2">';
+  h+='<div class="carte"><b>D\'où viennent les chiffres ?</b><p>Le site lit le classeur Google Sheets <b>« historique_cic »</b> du dossier Maison (onglets « Opérations » et « Détail carte »). Il ne modifie rien et n\'envoie les données nulle part : tout reste dans votre compte Google.</p><p>Compte suivi : <b>C/C Contrat Personnel Global …732 01</b>, de '+nomMois(D.mois[0])+' à '+nomMois(D.mois[D.mois.length-1])+'.</p>'+(D.classeur?'<p><a href="'+esc(D.classeur)+'" target="_blank">Ouvrir le classeur</a></p>':'')+'</div>';
+  h+='<div class="carte"><b>Mettre à jour chaque mois</b><ol style="padding-left:18px;margin:8px 0 0"><li>Export Excel du CIC (avec la case « Dépenses cartes »), à déposer dans <code>a_integrer</code>.</li><li>Double-clic sur <b>Mettre à jour.command</b>.</li><li>Mettre à jour le classeur Google Sheets « historique_cic » avec le nouveau fichier.</li><li>Recharger cette page : tout se recalcule.</li></ol></div>';
+  h+='<div class="carte"><b>Les mots utilisés</b><p><span class="etiquette e-inc">Incompressible</span> '+TEXTE_NATURE.Incompressible+'</p><p><span class="etiquette e-aju">Ajustable</span> '+TEXTE_NATURE.Ajustable+'</p><p><span class="etiquette e-com">Compressible</span> '+TEXTE_NATURE.Compressible+'</p><p><span class="etiquette e-rec">Récurrente</span> revient au moins 3 mois différents. <span class="etiquette e-pon">Ponctuelle</span> achat ou dépense exceptionnelle.</p></div>';
+  h+='<div class="carte"><b>Les compteurs de l\'accueil</b><p><b>Ce qui reste</b> : (rentrées − dépenses) ÷ rentrées sur 12 mois. Le compteur est plein à 20 %.</p><p><b>Incompressibles</b> : leur part dans les dépenses. Plus elle est basse, plus on a de marge de manœuvre.</p><p><b>Dépenses du mois</b> : comparées à la moyenne des 12 mois précédents (100 % = un mois habituel).</p><p><b>Rentrées / dépenses</b> : 100 % = équilibre.</p></div>';
+  h+='<div class="carte"><b>À savoir</b><p>Les paiements par carte sont prélevés en une seule fois en fin de mois (« RELEVE CARTE »). Le détail par commerçant n\'est fourni par le CIC que pour les deux derniers relevés : d\'où l\'intérêt d\'exporter chaque mois.</p><p>Ce compte est alimenté par les virements du couple : les « rentrées » sont surtout vos versements, pas vos salaires.</p></div>';
+  h+='</div>'; el('page').innerHTML=h;
+};
+
+/* ====================== CONNEXION ET DÉMARRAGE ====================== */
+var CLE_JETON='fg_jeton', CLE_NONCE='fg_nonce';
+function stocker(k,v){ try{ if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} }
+function lire(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function jetonValide(j){ try{ var p=JSON.parse(atob(j.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); return p.exp*1000>Date.now()+60000; }catch(e){ return false; } }
+
+function ecranConnexion(message){
+  var c=window.CONFIG||{};
+  var nonce=Math.random().toString(36).slice(2)+Date.now().toString(36); stocker(CLE_NONCE,nonce);
+  var url='https://accounts.google.com/o/oauth2/v2/auth?'+[
+    'client_id='+encodeURIComponent(c.clientId||''),'redirect_uri='+encodeURIComponent(c.urlSite||''),
+    'response_type=id_token','scope='+encodeURIComponent('openid email profile'),'nonce='+nonce,'prompt=select_account'].join('&');
+  D=null; el('puces').innerHTML=''; el('nav').innerHTML='';
+  el('page').innerHTML='<div class="connexion"><div class="boite"><h2>Accès réservé</h2><div style="color:var(--doux)">Maison Fred &amp; Gwen</div>'+
+    (c.clientId&&c.clientId!=='A_REMPLIR'?'<a class="bouton-google" href="'+esc(url)+'" target="_top"><span>G</span>Se connecter avec Google</a>':'<p><b>Connexion pas encore configurée.</b></p>')+
+    '<p>'+(message?esc(message):'Réservé aux personnes autorisées.')+'</p></div></div>';
+}
+function deconnecter(){ stocker(CLE_JETON,null); ecranConnexion('Vous êtes déconnecté.'); }
+
+function demarrer(brut){
+  preparer(brut); puces();
+  if(brut.qui && window.CONFIG && CONFIG.mode==='site'){ el('puces').innerHTML+='<span class="puce">'+esc(brut.qui.prenom||brut.qui.email)+'</span><button class="deco" onclick="deconnecter()">Se déconnecter</button>'; }
+  dessinerNav(); aller('accueil');
+}
+function erreur(e){
+  var m=String(e&&e.message||e);
+  if(/ACCES_REFUSE/.test(m)){ stocker(CLE_JETON,null); ecranConnexion('Cette adresse n\'est pas autorisée, ou la connexion a expiré. Reconnectez-vous avec votre compte Gmail perso.'); return; }
+  el('page').innerHTML='<div class="chargement"><div style="text-align:center;max-width:520px"><b>Impossible de lire le classeur.</b><br><span style="font-size:14px">'+esc(m)+'</span></div></div>';
+}
+function charger(jeton){
+  el('page').innerHTML='<div class="chargement">Chargement des comptes…</div>';
+  google.script.run.withSuccessHandler(demarrer).withFailureHandler(erreur).getDonnees(jeton||null, lire(CLE_NONCE));
+}
+
+window.addEventListener('load',function(){
+  bulle=el('bulle');
+  try{ var t=localStorage.getItem('taille'); if(t) document.documentElement.style.setProperty('--taille',t+'px'); }catch(e){}
+  var r; window.addEventListener('resize',function(){ clearTimeout(r); r=setTimeout(function(){ if(D) RENDUS[pageCourante](); },200); });
+  if(!(window.google && google.script && google.script.run)){
+    if(window.DONNEES_DEMO){ demarrer(window.DONNEES_DEMO); } else { ecranConnexion(); }
+    return;
+  }
+  var c=window.CONFIG||{};
+  if(c.mode==='classeur'){ charger(null); return; }
+  google.script.url.getLocation(function(loc){
+    var h=(loc.hash||'').replace(/^#/,''), p={};
+    h.split('&').forEach(function(x){ var i=x.indexOf('='); if(i>0) p[x.slice(0,i)]=decodeURIComponent(x.slice(i+1)); });
+    if(p.id_token){ stocker(CLE_JETON,p.id_token); try{ google.script.history.replace(null,null,'accueil'); }catch(e){} }
+    if(p.error){ ecranConnexion('Connexion annulée.'); return; }
+    var j=lire(CLE_JETON);
+    if(j && jetonValide(j)){ charger(j); } else { stocker(CLE_JETON,null); ecranConnexion(); }
+  });
+});
+</script>
+</body>
+</html>
