@@ -255,6 +255,40 @@
     #t td:nth-child(4){grid-column:1/3}
     #t td.vide{grid-column:1/3}
   }
+  /* Qui paie quoi */
+  .pp-intro{color:var(--doux);font-size:14.5px;margin:-8px 0 14px}
+  .pp-mois{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+  .pp-mois button{border:1px solid var(--trait);background:#fff;border-radius:999px;padding:6px 13px;font:inherit;font-size:13.5px;font-weight:600;color:var(--doux);cursor:pointer}
+  .pp-mois button.actif{background:var(--encre);border-color:var(--encre);color:#fff}
+  .pp-tete{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .pp-tete .rondp{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+  .pp-tete b{font-size:17px;display:block}
+  .pp-tete small{color:var(--doux);font-size:13px}
+  .pp-reste{margin-left:auto;text-align:right;font-size:12.5px;color:var(--doux)}
+  .pp-reste strong{display:block;font-size:20px;color:var(--encre)}
+  .pp-reste strong.ok{color:var(--vert)}
+  .pp-barre{height:7px;background:#eef0f4;border-radius:9px;overflow:hidden;margin:4px 0 10px}
+  .pp-barre i{display:block;height:100%;background:var(--vert);border-radius:9px;transition:width .3s}
+  .pp-ligne{display:flex;align-items:flex-start;gap:12px;padding:11px 8px;border-top:1px solid var(--trait);border-radius:10px;cursor:pointer;transition:background .15s}
+  .pp-ligne:hover{background:#f7f4ef}
+  .pp-ligne .coche{width:24px;height:24px;border-radius:50%;border:2px solid #cfd4de;flex:none;display:grid;place-items:center;font-size:13px;color:#fff;margin-top:1px}
+  .pp-ligne.fait .coche{background:var(--vert);border-color:var(--vert)}
+  .pp-ligne.auto .coche{background:#8cc9a1;border-color:#8cc9a1}
+  .pp-ligne.suspendu{cursor:default}
+  .pp-ligne.suspendu .coche{border-style:dashed}
+  .pp-ligne .txt{flex:1;min-width:0}
+  .pp-ligne .txt b{font-weight:600;display:block}
+  .pp-ligne .txt small{display:block;color:var(--doux);font-size:12.5px;line-height:1.45}
+  .pp-ligne.fait .txt b{color:var(--doux)}
+  .pp-ligne .mt{font-weight:700;white-space:nowrap}
+  .pp-ligne.fait .mt{color:var(--doux);text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}
+  .pp-ligne.envoi{opacity:.55;pointer-events:none}
+  .pp-note{font-size:13px;color:var(--doux);margin-top:12px;line-height:1.55}
+  .pp-ratt{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .pp-ech{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .pp-ech span{font-size:12.5px;border:1px solid var(--trait);border-radius:10px;padding:5px 10px;background:#fff}
+  .pp-ech span.ok{background:#e3f4e8;border-color:#cbe8d4}
+  @media (max-width:800px){ .pp-ratt{grid-template-columns:1fr} .pp-reste strong{font-size:18px} }
 </style>
 </head>
 <body>
@@ -286,7 +320,8 @@ window.google = { script: {
     function appel(ok, ko){ return { withSuccessHandler: function(f){ return appel(f, ko); },
       withFailureHandler: function(f){ return appel(ok, f); },
       getDonnees: function(jeton, nonce, info){ envoyer('getDonnees', [jeton, nonce, info], ok, ko); },
-      getDocuments: function(jeton){ envoyer('getDocuments', [jeton], ok, ko); } }; }
+      getDocuments: function(jeton){ envoyer('getDocuments', [jeton], ok, ko); },
+      cocherPartage: function(jeton, id, statut){ envoyer('cocherPartage', [jeton, id, statut], ok, ko); } }; }
     function envoyer(fn, args, ok, ko){
       fetch(CONFIG.api, { method:'POST', redirect:'follow', credentials:'omit',
         headers:{'Content-Type':'text/plain;charset=utf-8'},
@@ -381,7 +416,7 @@ function preparer(brut){
   } else sc=null;
   var annees=[]; mois.forEach(function(k){var y=k.slice(0,4); if(annees.indexOf(y)<0)annees.push(y);});
   var categories=[]; ops.forEach(function(o){ if(categories.indexOf(o.c)<0)categories.push(o.c); }); categories.sort();
-  D = {ops:ops, cartes:cartes, mois:mois, parMois:parMois, annees:annees, categories:categories, lu:brut.lu, classeur:brut.classeur, demo:brut.demo, soldeCompte:sc, majLe:brut.majLe||'', dureeAppel:brut.dureeAppel||0, qui:brut.qui||null, admin:brut.admin||null};
+  D = {ops:ops, cartes:cartes, mois:mois, parMois:parMois, annees:annees, categories:categories, lu:brut.lu, classeur:brut.classeur, demo:brut.demo, soldeCompte:sc, majLe:brut.majLe||'', dureeAppel:brut.dureeAppel||0, qui:brut.qui||null, admin:brut.admin||null, partage:brut.partage||null};
 }
 
 var PERIODES={ 'mois':{jours:0,court:'Ce mois-ci',long:'ce mois-ci'}, '30j':{jours:30,court:'30 jours',long:'les 30 derniers jours'}, '3m':{jours:91,court:'3 mois',long:'les 3 derniers mois'}, '12m':{jours:365,court:'12 mois',long:'les 12 derniers mois'} };
@@ -494,6 +529,7 @@ var PAGES = [
   {t:'ACCUEIL'},
   {id:'accueil', nom:'Tableau de bord', ico:'▦', c:'#e6edfb'},
   {t:'NOTRE ARGENT'},
+  {id:'partage', nom:'Qui paie quoi', ico:'🤝', c:'#e3f4e8'},
   {id:'evolution', nom:'Évolution et trésorerie', ico:'📈', c:'#e3f4e8'},
   {id:'charges', nom:'Charges fixes et variables', ico:'⚖️', c:'#fdeedd'},
   {id:'categories', nom:'Par catégorie', ico:'🗂️', c:'#efe9fb'},
@@ -549,7 +585,85 @@ function puces(){
 }
 
 /* ====================== PAGES ====================== */
-var RENDUS = {};
+var RENDUS = window.RENDUS || {};
+/* ---------- Qui paie quoi ---------- */
+var moisPartage=null;
+var COULEUR_PERSONNE={Fred:'#e8742b', Gwen:'#7b5cd6'};
+function personneVirement(o){ var t=((o.l||'')+' '+(o.e||'')).toUpperCase(); if(/FERLICOT|GWEN/.test(t)) return 'Gwen'; if(/VERGOZ|FRED/.test(t)) return 'Fred'; return ''; }
+// État d'une ligne : cochée dans le tableur, ou repérée automatiquement sur le CIC (virement de la personne ce mois-là)
+function etatPartage(x){
+  if(x.statut==='Suspendu') return {suspendu:true};
+  if(x.statut==='Fait') return {fait:true};
+  if(x.compte==='CIC'){ var vu=D.ops.filter(function(o){ return o.cre>0 && o.mois===x.mois && personneVirement(o)===x.qui && o.cre>=x.montant*0.9; })[0];
+    if(vu) return {fait:true, auto:true, vu:vu}; }
+  return {};
+}
+function bilanPartage(lignes){ var t=0,f=0; lignes.forEach(function(x){ var e=etatPartage(x); if(e.suspendu) return; t+=x.montant; if(e.fait) f+=x.montant; }); return {total:t, fait:f, reste:t-f}; }
+function moisAvecPartage(){ var P=D.partage, m={}; if(!P||!P.lignes) return []; P.lignes.forEach(function(x){ if(/^\d{4}-\d{2}$/.test(x.mois)) m[x.mois]=1; }); return Object.keys(m).sort(); }
+function cocherLigne(id){
+  var P=D.partage, x=P.lignes.filter(function(l){return l.id===id;})[0]; if(!x) return;
+  var e=etatPartage(x); if(e.suspendu) return;
+  var nouveau=(x.statut==='Fait')?'À faire':'Fait';
+  if(e.auto && x.statut!=='Fait') nouveau='Fait';
+  var avant={statut:x.statut, faitLe:x.faitLe, par:x.par};
+  x.statut=nouveau; x.faitLe=nouveau==='Fait'?new Date().toISOString().slice(0,10):''; x.par=nouveau==='Fait'?((D.qui&&D.qui.prenom)||''):'';
+  RENDUS.partage(); var lg=document.querySelector('.pp-ligne[data-id="'+id+'"]'); if(lg) lg.classList.add('envoi');
+  var retour=function(){ if(pageCourante==='partage') RENDUS.partage(); };
+  if(!(window.google && google.script && google.script.run)){ retour(); return; }
+  google.script.run.withSuccessHandler(function(r){ if(r&&r.lignes){ D.partage=r; try{ var c=JSON.parse(lire(CLE_CACHE)||'null'); if(c){ c.partage=r; stocker(CLE_CACHE, JSON.stringify(c)); } }catch(err){} } retour(); })
+    .withFailureHandler(function(err){ x.statut=avant.statut; x.faitLe=avant.faitLe; x.par=avant.par; retour(); var n=el('ppMsg'); if(n) n.innerHTML='<b class="rouge">Pas enregistré :</b> '+esc(err&&err.message||err)+'. Réessayez.'; })
+    .cocherPartage(lire(CLE_SESSION)||null, id, nouveau);
+}
+RENDUS.partage = function(){
+  var P=D.partage, h='<div class="surtitre">Notre argent</div><h2>Qui paie quoi</h2>';
+  if(!P||!P.lignes){ el('page').innerHTML=h+'<div class="carte"><div class="vide">'+(P&&P.erreur?'Lecture impossible : '+esc(P.erreur):'Rubrique disponible à la prochaine actualisation des chiffres.')+'</div></div>'; return; }
+  var L=P.lignes, mois=moisAvecPartage();
+  if(!moisPartage||mois.indexOf(moisPartage)<0) moisPartage=mois.indexOf(P.mois)>=0?P.mois:mois[mois.length-1];
+  h+='<p class="pp-intro">Ce que chacun verse sur les comptes communs. Touchez une ligne pour la marquer comme faite (ou la décocher).</p>';
+  h+='<div class="pp-mois">'+mois.map(function(k){return '<button data-m="'+k+'" class="'+(k===moisPartage?'actif':'')+'">'+nomMois(k)+(k===P.mois?' · ce mois-ci':'')+'</button>';}).join('')+'</div>';
+  h+='<div id="ppMsg" class="pp-note" style="margin:-6px 0 10px"></div>';
+  // Une carte par personne
+  h+='<div class="grille g2">'+['Fred','Gwen'].map(function(qui){
+    var lm=L.filter(function(x){return x.mois===moisPartage && x.qui===qui;}), b=bilanPartage(lm);
+    var c='<div class="carte"><div class="pp-tete"><span class="rondp" style="background:'+COULEUR_PERSONNE[qui]+'">'+qui[0]+'</span><div><b>'+qui+'</b><small>'+eur(b.total)+' à verser en '+nomMois(moisPartage)+'</small></div>'+
+      '<div class="pp-reste">'+(b.reste<=0.5?'<strong class="ok">Tout est versé ✓</strong>':'reste à verser<strong>'+eur(b.reste)+'</strong>')+'</div></div>'+
+      '<div class="pp-barre"><i style="width:'+(b.total?Math.round(b.fait/b.total*100):0)+'%"></i></div>';
+    if(!lm.length) c+='<div class="vide">Rien de prévu ce mois-là.</div>';
+    lm.forEach(function(x){ var e=etatPartage(x), detail=x.compte;
+      if(e.auto) detail+=' · vu sur le CIC le '+dateFr(e.vu.d)+' ('+eur2(e.vu.cre)+')';
+      else if(e.fait) detail+=' · fait'+(x.faitLe?' le '+dateFr(x.faitLe):'')+(x.par?' par '+esc(x.par):'');
+      else if(e.suspendu) detail+=' · suspendu';
+      if(x.note) detail+=' · '+esc(x.note);
+      c+='<div class="pp-ligne'+(e.fait?' fait':'')+(e.auto?' auto':'')+(e.suspendu?' suspendu':'')+'" data-id="'+esc(x.id)+'" title="'+(e.suspendu?'Suspendu : à modifier dans le tableur':'Toucher pour cocher ou décocher')+'"><span class="coche">'+(e.fait?'✓':'')+'</span><div class="txt"><b>'+esc(x.objet)+'</b><small>'+detail+'</small></div><span class="mt">'+eur(x.montant)+'</span></div>'; });
+    return c+'</div>'; }).join('')+'</div>';
+  // Rattrapage d'impôts
+  var R=L.filter(function(x){return /^Rattrapage/i.test(x.objet) && /^\d{4}-\d{2}$/.test(x.mois);});
+  if(R.length){
+    var nomR=R[0].objet, tot=somme(R,function(x){return x.montant;});
+    h+='<h4>'+esc(nomR)+' <span>'+eur(tot)+' au total, réparti au prorata des revenus</span></h4><div class="carte"><div class="pp-ratt">'+['Fred','Gwen'].map(function(qui){
+      var r=R.filter(function(x){return x.qui===qui;}), b=bilanPartage(r);
+      return '<div><div class="pp-tete"><span class="rondp" style="background:'+COULEUR_PERSONNE[qui]+'">'+qui[0]+'</span><div><b>'+qui+' : '+eur(b.total)+'</b><small>'+eur(b.fait)+' payés'+(b.reste>0.5?' · reste '+eur(b.reste):' · terminé ✓')+'</small></div></div><div class="pp-barre"><i style="width:'+(b.total?Math.round(b.fait/b.total*100):0)+'%"></i></div></div>'; }).join('')+'</div>'+
+      '<div class="pp-ech">'+R.slice().sort(function(a,b){return a.mois<b.mois?-1:1;}).map(function(x){ var e=etatPartage(x); return '<span class="'+(e.fait?'ok':'')+'">'+(e.fait?'✓ ':'')+nomMois(x.mois,true)+' · '+x.qui+' · '+eur(x.montant)+'</span>'; }).join('')+'</div></div>';
+  }
+  // La règle (modèle mensuel)
+  var T=L.filter(function(x){return x.mois==='Chaque mois';});
+  if(T.length){
+    var pret=T.filter(function(x){return x.compte==='CIC';}), totPret=somme(pret,function(x){return x.montant;});
+    h+='<h4>La règle <span>les versements de chaque mois'+(totPret?' · prêt d\'environ '+eur(totPret)+' sur le CIC':'')+'</span></h4><div class="carte"><table><tr><th>Qui</th><th>Compte</th><th>Pour</th><th class="n">Montant</th></tr>'+
+      T.map(function(x){return '<tr><td><b style="color:'+(COULEUR_PERSONNE[x.qui]||'inherit')+'">'+esc(x.qui)+'</b></td><td>'+esc(x.compte)+'</td><td>'+esc(x.objet)+'</td><td class="n">'+eur(x.montant)+'</td></tr>';}).join('')+
+      ['Fred','Gwen'].map(function(qui){ var t=somme(T.filter(function(x){return x.qui===qui;}),function(x){return x.montant;}); return '<tr><td colspan="3"><b>Total '+qui+' par mois</b></td><td class="n"><b>'+eur(t)+'</b></td></tr>'; }).join('')+'</table></div>';
+  }
+  // Historique
+  h+='<h4>Mois par mois <span>ce que chacun a versé sur ce qui était prévu</span></h4><div class="carte"><table><tr><th>Mois</th><th class="n">Fred</th><th class="n">Gwen</th><th>État</th></tr>'+
+    mois.slice().reverse().map(function(k){ var bf=bilanPartage(L.filter(function(x){return x.mois===k&&x.qui==='Fred';})), bg=bilanPartage(L.filter(function(x){return x.mois===k&&x.qui==='Gwen';})), reste=bf.reste+bg.reste;
+      return '<tr class="clic" data-m="'+k+'"><td><b>'+nomMois(k)+'</b></td><td class="n">'+eur(bf.fait)+' <small style="color:#8a91a2">/ '+eur(bf.total)+'</small></td><td class="n">'+eur(bg.fait)+' <small style="color:#8a91a2">/ '+eur(bg.total)+'</small></td><td>'+(reste<=0.5?'<span class="etiquette e-rev" style="background:#e3f4e8;color:#2f7d4c">Tout versé</span>':'<span class="etiquette" style="background:#fdeedd;color:#a5561c">reste '+eur(reste)+'</span>')+'</td></tr>'; }).join('')+'</table></div>';
+  h+='<p class="pp-note">Les lignes viennent de l\'onglet « Qui paie quoi » du classeur. Au début de chaque mois, les versements habituels (la règle ci-dessus) sont ajoutés tout seuls. Les virements reçus sur le CIC sont reconnus automatiquement (coche vert clair). Pour changer un montant, ajouter ou suspendre une ligne, il suffit de modifier l\'onglet dans le classeur.'+(D.admin&&D.classeur?' <a href="'+esc(D.classeur)+'" target="_blank" rel="noopener">Ouvrir le classeur</a>.':'')+'</p>';
+  el('page').innerHTML=h;
+  el('page').querySelectorAll('.pp-mois button, tr[data-m]').forEach(function(b){ b.onclick=function(){ moisPartage=b.getAttribute('data-m'); RENDUS.partage(); if(b.tagName==='TR') window.scrollTo({top:0,behavior:'smooth'}); }; });
+  el('page').querySelectorAll('.pp-ligne').forEach(function(l){ l.onclick=function(){ cocherLigne(l.getAttribute('data-id')); }; });
+};
+
+var RENDUS = window.RENDUS || {};
 
 RENDUS.accueil = function(){
   var d12=derniersMois(12), o12=opsDe(d12);
@@ -642,7 +756,10 @@ RENDUS.accueil = function(){
 function tuile(chiffre, texte, page, classe){ return '<div class="carte tuile clic" onclick="aller(\''+page+'\')"><div class="chiffre '+(classe||'')+'">'+chiffre+'</div><div class="sous">'+texte+'</div></div>'; }
 
 function pointsAttention(){
-  var r=[], ans=D.annees, an=ans[ans.length-1], prec=ans[ans.length-2];
+  var r=[];
+  if(D.partage && D.partage.lignes){ var mc=D.partage.mois, parts=['Fred','Gwen'].map(function(q){ return {q:q, b:bilanPartage(D.partage.lignes.filter(function(x){return x.mois===mc&&x.qui===q;}))}; }).filter(function(p){return p.b.reste>0.5;});
+    if(parts.length) r.push({ico:'🤝',fond:'#e3f4e8',t:'Qui paie quoi : '+eur(somme(parts,function(p){return p.b.reste;}))+' à verser ce mois-ci',d:parts.map(function(p){return p.q+' : '+eur(p.b.reste);}).join(' · ')+'. Touchez pour voir le détail et cocher.',go:"aller('partage')"}); }
+  var ans=D.annees, an=ans[ans.length-1], prec=ans[ans.length-2];
   var moisAn=D.mois.filter(function(k){return k.slice(0,4)===an;}).map(function(k){return k.slice(5);});
   if(prec){ // même période de l'année précédente
     var a1=D.ops.filter(function(o){return o.an===an;}), a0=D.ops.filter(function(o){return o.an===prec && moisAn.indexOf(o.mois.slice(5))>=0;});
