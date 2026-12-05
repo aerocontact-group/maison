@@ -312,8 +312,8 @@ function preparer(brut){
   D = {ops:ops, cartes:cartes, mois:mois, parMois:parMois, annees:annees, categories:categories, lu:brut.lu, classeur:brut.classeur, demo:brut.demo, soldeCompte:sc, majLe:brut.majLe||'', dureeAppel:brut.dureeAppel||0, qui:brut.qui||null, admin:brut.admin||null};
 }
 
-var PERIODES={ '30j':{jours:30,court:'30 jours',long:'les 30 derniers jours'}, '3m':{jours:91,court:'3 mois',long:'les 3 derniers mois'}, '12m':{jours:365,court:'12 mois',long:'les 12 derniers mois'} };
-function periodeAccueil(){ var p=null; try{ p=localStorage.getItem('fg_periode'); }catch(e){} return PERIODES[p]?p:'30j'; }
+var PERIODES={ 'mois':{jours:0,court:'Ce mois-ci',long:'ce mois-ci'}, '30j':{jours:30,court:'30 jours',long:'les 30 derniers jours'}, '3m':{jours:91,court:'3 mois',long:'les 3 derniers mois'}, '12m':{jours:365,court:'12 mois',long:'les 12 derniers mois'} };
+function periodeAccueil(){ var p=null; try{ p=localStorage.getItem('fg_periode2'); }catch(e){} return PERIODES[p]?p:'mois'; }
 function derniersMois(n){ return D.mois.slice(-n); }
 function opsDe(listeMois){ var s={}; listeMois.forEach(function(k){s[k]=1;}); return D.ops.filter(function(o){return s[o.mois];}); }
 function totalPar(liste,cle,champ){ var r={}; liste.forEach(function(o){ var v=o[champ]; if(v>0){ r[o[cle]]=(r[o[cle]]||0)+v; } }); return r; }
@@ -392,6 +392,19 @@ function jauge(cible, f, texte, unite){ // f entre 0 et 1, du rouge (0) au vert 
   cible.innerHTML=s;
 }
 
+// Compteur lisible : l'arc est rempli selon « part » (0 à 1) ; vert = bon, orange = à surveiller, rouge = mauvais.
+var TONS={ bon:{arc:'#3fa564',txt:'#2f8a50'}, moyen:{arc:'#eda13a',txt:'#1f2a44'}, mauvais:{arc:'#e0566b',txt:'#d43f55'} };
+function compteur(cible, part, texte, unite, ton){
+  part=Math.max(0,Math.min(1,isFinite(part)?part:0)); var T=TONS[ton]||TONS.moyen, W=170,H=100,c=85,R=70,ep=17;
+  function arc(a0,a1,col){ var p0=Math.PI*(1-a0), p1=Math.PI*(1-a1); return '<path d="M'+(c+R*Math.cos(p0))+','+(90-R*Math.sin(p0))+' A'+R+','+R+' 0 0 1 '+(c+R*Math.cos(p1))+','+(90-R*Math.sin(p1))+'" stroke="'+col+'" stroke-width="'+ep+'" fill="none" stroke-linecap="butt"/>'; }
+  var taille=String(texte).length>6?24:31;
+  var s='<svg viewBox="0 0 '+W+' '+H+'" style="width:190px;height:112px;margin:0 auto">'+arc(0,0.9999,'#eceef2');
+  if(part>0.005) s+=arc(0,Math.min(part,0.9999),T.arc);
+  s+='<text x="'+c+'" y="86" text-anchor="middle" font-size="'+taille+'" font-weight="700" fill="'+T.txt+'">'+esc(texte)+(unite?'<tspan font-size="15" dx="2">'+esc(unite)+'</tspan>':'')+'</text></svg>';
+  cible.innerHTML=s;
+}
+function eurSigne(v){ return (v<0?'−':v>0?'+':'')+eur(Math.abs(v)); }
+
 function lignesCategories(cible, items, total, clic){
   if(!items.length){ cible.innerHTML='<div class="vide">Aucune dépense sur cette période.</div>'; return; }
   var max=items[0].value||1, s='';
@@ -442,18 +455,18 @@ RENDUS.accueil = function(){
   var precedents=D.mois.slice(-13,-1), moyDep=precedents.length?somme(precedents,function(k){return D.parMois[k].dep;})/precedents.length:0;
   // Compteurs : sur la période choisie (30 jours par défaut, c'est ce qui compte le plus au quotidien)
   var P=PERIODES[periodeAccueil()], aujP=new Date().toISOString().slice(0,10), finP=D.ops.length?D.ops[D.ops.length-1].d:aujP; if(finP>aujP) finP=aujP;
-  var debP=new Date(new Date(finP+'T12:00:00').getTime()-(P.jours-1)*86400000).toISOString().slice(0,10);
+  var debP=P.jours?new Date(new Date(finP+'T12:00:00').getTime()-(P.jours-1)*86400000).toISOString().slice(0,10):finP.slice(0,8)+'01';
   var oP=D.ops.filter(function(o){return o.d>=debP && o.d<=finP;});
   var pRev=somme(oP,function(o){return o.cre;}), pDep=somme(oP,function(o){return o.deb;}), pInc=somme(oP,function(o){return o.nature==='Incompressible'?o.deb:0;});
-  var epargne=pRev>0?(pRev-pDep)/pRev:(pDep>0?-1:0);
+  var reste=pRev-pDep, partInc=pDep?pInc/pDep:0, rDep=moyDep?pMc.dep/moyDep:0, cou=pDep?pRev/pDep:(pRev>0?1:0);
   var auj=new Date(), jour=auj.getDate();
   var h='<div class="surtitre">Aujourd\'hui · '+auj.getDate()+' '+MOIS_LONG[auj.getMonth()]+' '+auj.getFullYear()+'</div><h2>Bonjour '+esc((D.qui&&D.qui.prenom)||'Gwen et Fred')+'</h2>';
   h+='<div class="entete-graphe" style="margin:-6px 0 12px"><span style="color:var(--doux);font-size:14px">Compteurs calculés sur <b>'+P.long+'</b> · du '+dateFr(debP)+' au '+dateFr(finP)+'</span><div class="onglets" id="periodeAcc">'+Object.keys(PERIODES).map(function(k){return '<button data-p="'+k+'" class="'+(k===periodeAccueil()?'actif':'')+'">'+PERIODES[k].court+'</button>';}).join('')+'</div></div>';
   h+='<div class="grille g4">'+
-    '<div class="carte compteur clic" onclick="aller(\'evolution\')"><div id="j1"></div><div class="titre">Ce qui reste après les dépenses</div><div class="sous">sur '+P.long+' : '+eur(pRev-pDep)+' sur '+eur(pRev)+' de rentrées</div></div>'+
-    '<div class="carte compteur clic" onclick="aller(\'charges\')"><div id="j2"></div><div class="titre">Charges incompressibles</div><div class="sous">part des dépenses sur '+P.long+' ('+eur(pInc)+' sur '+eur(pDep)+'). Plus c\'est bas, plus on a de marge.</div></div>'+
-    '<div class="carte compteur clic" onclick="aller(\'operations\',{mois:\''+moisCourant+'\'})"><div id="j3"></div><div class="titre">Dépenses de '+MOIS_LONG[+moisCourant.slice(5)-1]+'</div><div class="sous">'+eur(pMc.dep)+' contre '+eur(moyDep)+' en moyenne par mois'+(moisCourant===auj.toISOString().slice(0,7)?' (mois en cours, au '+jour+')':'')+'</div></div>'+
-    '<div class="carte compteur clic" onclick="aller(\'evolution\')"><div id="j4"></div><div class="titre">Rentrées / dépenses</div><div class="sous">sur '+P.long+' · 100 % = équilibre. Au-dessus, la trésorerie monte ; en dessous, elle baisse.</div></div>'+
+    '<div class="carte compteur clic" onclick="aller(\'evolution\')"><div id="j1"></div><div class="titre">Ce qui reste après les dépenses</div><div class="sous">'+eur(pRev)+' rentrés − '+eur(pDep)+' dépensés, sur '+P.long+'</div></div>'+
+    '<div class="carte compteur clic" onclick="aller(\'charges\')"><div id="j2"></div><div class="titre">Charges incompressibles</div><div class="sous">part des dépenses qu\'on ne peut pas réduire (prêt, assurances…) : '+eur(pInc)+' sur '+eur(pDep)+'. Plus c\'est bas, plus on a de marge.</div></div>'+
+    '<div class="carte compteur clic" onclick="aller(\'operations\',{mois:\''+moisCourant+'\'})"><div id="j3"></div><div class="titre">Dépensé en '+MOIS_LONG[+moisCourant.slice(5)-1]+'</div><div class="sous">soit '+Math.round(rDep*100)+' % d\'un mois habituel ('+eur(moyDep)+' en moyenne)'+(moisCourant===auj.toISOString().slice(0,7)?' · mois en cours, au '+jour:'')+'</div></div>'+
+    '<div class="carte compteur clic" onclick="aller(\'evolution\')"><div id="j4"></div><div class="titre">Les rentrées couvrent les dépenses</div><div class="sous">à '+Math.round(cou*100)+' % sur '+P.long+'. 100 % = équilibre ; en dessous, le compte baisse.</div></div>'+
   '</div>';
   // Graphique principal 36 mois
   h+='<h4>Rentrées, dépenses et solde <span>les 3 dernières années, mois par mois · survolez la courbe pour le détail</span></h4><div class="carte"><div class="entete-graphe"><div class="legende" id="leg1"></div><div class="onglets" id="vue1"><button data-v="mois" class="actif">Mois par mois</button><button data-v="cumul">Argent sur le compte</button></div></div><div id="g1"></div></div>';
@@ -473,11 +486,12 @@ RENDUS.accueil = function(){
     tuile(eur(frais),'de frais bancaires sur 12 mois','categories', frais>100?'rouge':'')+
   '</div>';
   el('page').innerHTML=h;
-  jauge(el('j1'), epargne/0.2, Math.round(epargne*100), '%');
-  jauge(el('j2'), 1-(pDep?pInc/pDep:0), Math.round(pDep?pInc/pDep*100:0), '%');
-  var rDep=moyDep?pMc.dep/moyDep:0; jauge(el('j3'), 1.5-rDep, Math.round(rDep*100), '%');
-  var cou=pDep?pRev/pDep:0; jauge(el('j4'), (cou-0.8)/0.4, Math.round(cou*100), '%');
-  el('periodeAcc').querySelectorAll('button').forEach(function(b){ b.onclick=function(){ try{ localStorage.setItem('fg_periode', b.getAttribute('data-p')); }catch(e){} RENDUS.accueil(); }; });
+  // Rempli selon la valeur affichée ; vert si c'est bon, orange à surveiller, rouge si c'est mauvais
+  compteur(el('j1'), pRev>0?Math.abs(reste)/pRev:(reste?1:0), eurSigne(Math.round(reste)), '', reste>=0?'bon':'mauvais');
+  compteur(el('j2'), partInc, Math.round(partInc*100), '%', partInc>0.75?'mauvais':partInc>0.55?'moyen':'bon');
+  compteur(el('j3'), rDep, eur(pMc.dep), '', rDep>1.1?'mauvais':rDep>0.9?'moyen':'bon');
+  compteur(el('j4'), cou, Math.round(cou*100), '%', cou>=1?'bon':cou>=0.9?'moyen':'mauvais');
+  el('periodeAcc').querySelectorAll('button').forEach(function(b){ b.onclick=function(){ try{ localStorage.setItem('fg_periode2', b.getAttribute('data-p')); }catch(e){} RENDUS.accueil(); }; });
   // Graphique principal
   var m36=derniersMois(36), vue='mois', caches={};
   function dessine(){
