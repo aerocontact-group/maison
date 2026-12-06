@@ -96,6 +96,12 @@
   .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
   .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
   .g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .bi-fiche{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:6px 0 4px;font-size:14px}
+  .bi-fiche dt{color:var(--doux)} .bi-fiche dd{margin:0}
+  .bi-rub{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--doux);margin:16px 0 4px}
+  .bi-doc{display:flex;gap:10px;align-items:center;padding:7px 8px;border-top:1px solid var(--trait);color:var(--encre);text-decoration:none;border-radius:8px;font-size:14px}
+  .bi-doc:hover{background:var(--vert-pale)} .bi-doc small{margin-left:auto;color:var(--doux)}
+  .bi-ouvrir{display:inline-block;margin-top:4px;padding:6px 12px;border-radius:999px;background:var(--vert);color:#fff;text-decoration:none;font-weight:600;font-size:13px}
   .carte{background:var(--carte);border:1px solid var(--trait);border-radius:var(--rayon);box-shadow:var(--ombre);padding:18px 20px}
   .carte.clic{cursor:pointer;transition:box-shadow .15s,border-color .15s}
   .carte.clic:hover{border-color:#e0d6c8;box-shadow:0 2px 4px rgba(31,42,68,.06),0 8px 22px rgba(31,42,68,.08)}
@@ -107,7 +113,7 @@
   #bulleAide i.fl{position:absolute;width:12px;height:12px;background:#fff;transform:rotate(45deg);margin-left:-6px}
   #bulleAide.dessus i.fl{bottom:-7px;border-right:1px solid var(--trait);border-bottom:1px solid var(--trait)}
   #bulleAide.dessous i.fl{top:-7px;border-left:1px solid var(--trait);border-top:1px solid var(--trait)}
-  .retour{position:sticky;top:12px;z-index:20;display:inline-flex;align-items:center;gap:5px;margin:0 0 12px;padding:4px 11px 4px 9px;border:1px solid rgba(31,42,68,.07);border-radius:999px;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--doux);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+  .retour{position:relative;display:inline-flex;align-items:center;gap:5px;margin:0 0 12px;padding:4px 11px 4px 9px;border:1px solid rgba(31,42,68,.07);border-radius:999px;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--doux);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
   .retour:hover{background:rgba(255,255,255,.95);color:var(--encre);border-color:rgba(31,42,68,.14)}
   .retour span{color:var(--doux);font-weight:400;opacity:.85}
   .zone-visee{animation:viser 2.4s ease}
@@ -438,7 +444,7 @@ function preparer(brut){
   } else sc=null;
   var annees=[]; mois.forEach(function(k){var y=k.slice(0,4); if(annees.indexOf(y)<0)annees.push(y);});
   var categories=[]; ops.forEach(function(o){ if(categories.indexOf(o.c)<0)categories.push(o.c); }); categories.sort();
-  D = {ops:ops, cartes:cartes, mois:mois, parMois:parMois, annees:annees, categories:categories, lu:brut.lu, classeur:brut.classeur, demo:brut.demo, soldeCompte:sc, majLe:brut.majLe||'', dureeAppel:brut.dureeAppel||0, qui:brut.qui||null, admin:brut.admin||null, partage:brut.partage||null};
+  D = {ops:ops, cartes:cartes, mois:mois, parMois:parMois, annees:annees, categories:categories, lu:brut.lu, classeur:brut.classeur, demo:brut.demo, soldeCompte:sc, majLe:brut.majLe||'', dureeAppel:brut.dureeAppel||0, qui:brut.qui||null, admin:brut.admin||null, partage:brut.partage||null, biens:brut.biens||null};
 }
 
 var PERIODES={ 'mois':{jours:0,court:'Ce mois-ci',long:'ce mois-ci'}, '30j':{jours:30,court:'30 jours',long:'les 30 derniers jours'}, '3m':{jours:91,court:'3 mois',long:'les 3 derniers mois'}, '12m':{jours:365,court:'12 mois',long:'les 12 derniers mois'} };
@@ -560,7 +566,7 @@ var PAGES = [
   {id:'operations', nom:'Toutes les opérations', ico:'🔎', c:'#f1f1f1'},
   {t:'LA MAISON'},
   {id:'', nom:'Travaux et projets', ico:'🛠️', c:'#f1f1f1', avenir:true},
-  {id:'', nom:'Documents et contrats', ico:'📁', c:'#f1f1f1', avenir:true},
+  {id:'biens', nom:'Biens immobiliers', ico:'🏠', c:'#e6edfb'},
   {t:'AIDE'},
   {id:'aide', nom:'Comment ça marche', ico:'?', c:'#fdeedd'}
 ];
@@ -1073,6 +1079,25 @@ function dessinerDocs(aChercher){
     if(cible){ cible.innerHTML=surligner(cible.textContent,mots); z.scrollTop=cible.offsetTop-z.offsetTop-40; el('titreDocs').scrollIntoView({block:'start'}); } }
 }
 function ouvrirDocument(i, q){ docCourant=i; aller('admin'); chargerDocuments(function(){ dessinerDocs(q); }); }
+
+RENDUS.biens = function(){
+  var B=D.biens, h='<div class="surtitre">La maison</div><h2>Biens immobiliers</h2><p style="color:var(--doux);margin-top:-4px">Nos acquisitions et leurs contrats : actes, promesses, prêts, assurances, diagnostics. Les documents sont rangés dans le Drive de Fred, dossier « Maison / Biens immobiliers ».</p>';
+  if(!B || B.erreur || !B.biens || !B.biens.length){ el('page').innerHTML=h+'<div class="carte">'+(B&&B.erreur?'Lecture impossible : '+esc(B.erreur):'Les documents ne sont pas encore rangés.')+'</div>'; return; }
+  if(B.dossier) h+='<p><a class="bi-ouvrir" href="'+esc(B.dossier)+'" target="_blank" rel="noopener">Ouvrir le dossier dans le Drive</a></p>';
+  B.biens.forEach(function(b){
+    h+='<h4>'+esc(b.nom.replace(/^\d{4} - /,''))+' <span>'+b.docs.length+' documents</span></h4><div class="carte">';
+    if(b.fiche.length){ h+='<dl class="bi-fiche">'; b.fiche.forEach(function(f){ h+='<dt>'+esc(f[0])+'</dt><dd>'+esc(f[1])+'</dd>'; }); h+='</dl>'; }
+    var rub=null; b.docs.forEach(function(d){
+      if(d.rub!==rub){ rub=d.rub; h+='<div class="bi-rub">'+esc((rub||'Divers').replace(/^\d+\. /,'').replace(/ \/ \d+\. /g,' / '))+'</div>'; }
+      var ext=(d.nom.match(/\.(\w+)$/)||['',''])[1].toLowerCase(), ico=ext==='pdf'?'📄':/jpe?g|png|heic/.test(ext)?'🖼️':ext==='zip'?'🗜️':/docx?|xlsx?/.test(ext)?'📝':'📁';
+      h+='<a class="bi-doc" href="'+esc(d.url)+'" target="_blank" rel="noopener"><span>'+ico+'</span>'+esc(d.nom.replace(/\.\w+$/,''))+'<small>'+esc(ext.toUpperCase())+'</small></a>';
+    });
+    if(b.url) h+='<p style="margin:14px 0 0"><a href="'+esc(b.url)+'" target="_blank" rel="noopener" style="color:var(--vert);font-weight:600">Ouvrir ce dossier dans le Drive →</a></p>';
+    h+='</div>';
+  });
+  if(D.qui && D.qui.email!=='vergoz@gmail.com') h+='<p style="color:var(--doux);font-size:13px;margin-top:18px">Si un document refuse de s\'ouvrir, demande à Fred de te partager le dossier « Biens immobiliers ».</p>';
+  el('page').innerHTML=h;
+};
 
 RENDUS.aide = function(){
   var h='<div class="surtitre">Aide</div><h2>Comment ça marche</h2><div class="grille g2">';
