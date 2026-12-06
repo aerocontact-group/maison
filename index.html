@@ -272,6 +272,7 @@
   .pp-ligne.agg{cursor:default}
   .manque{color:#b4581b;font-weight:600} .retard{color:var(--rouge);font-weight:700}
   .pp-reste small{display:block;margin-top:2px}
+  .ctl-ok{color:var(--vert);font-weight:600} .ctl-att{color:#b4581b} .ctl-ko{color:var(--rouge);font-weight:600} .ctl-nc{color:var(--doux)}
   .pp-ligne.ligne-manque{background:#fff8f0} .pp-ligne.ligne-manque .coche{border-color:#e8a46b}
   .pp-ligne.ligne-retard{background:#fdf0ee} .pp-ligne.ligne-retard .coche{border-color:var(--rouge)}
   .pp-alerte{background:#fff8f0;border:1px solid #f3d3b4;border-radius:14px;padding:12px 16px;margin:0 0 16px;display:grid;gap:10px}
@@ -626,6 +627,21 @@ function etatPartage(x){
     if(vu) return {fait:true, auto:true, vu:vu}; }
   return {};
 }
+// Double contrôle : ce qui est coché sur le site (déclaré) face au relevé bancaire (constaté).
+// Seul le CIC est relevé pour l'instant ; le CMB n'est pas encore suivi.
+function dernierReleve(){ var d=D.ops.length?D.ops[D.ops.length-1].d:''; if(D.soldeCompte && D.soldeCompte.date>d) d=D.soldeCompte.date; return d; }
+function controleBanque(x){
+  if(x.statut!=='Fait' || !x.faitLe) return null;
+  if(x.compte!=='CIC') return {nonSuivi:true};
+  var t=new Date(x.faitLe+'T12:00:00').getTime();
+  var vu=D.ops.filter(function(o){ return o.cre>0 && personneVirement(o)===x.qui && Math.abs(o.cre-x.montant)<=Math.max(1,x.montant*0.01) && Math.abs(new Date(o.d+'T12:00:00').getTime()-t)<=10*86400000; })[0];
+  if(vu) return {ok:true, vu:vu};
+  if(x.faitLe>=dernierReleve()) return {attente:true};
+  return {absent:true};
+}
+// Versements CIC cochés « fait » après le dernier relevé : pas encore visibles à la banque, mais à compter.
+function declaresCIC(){ if(!D.partage||!D.partage.lignes) return []; var r=dernierReleve();
+  return D.partage.lignes.filter(function(x){ return x.compte==='CIC' && x.statut==='Fait' && x.faitLe && x.faitLe>=r && !(controleBanque(x)||{}).ok; }); }
 function bilanPartage(lignes){ var t=0,f=0; lignes.forEach(function(x){ var e=etatPartage(x); if(e.suspendu) return; t+=x.montant; if(e.fait) f+=x.montant; }); return {total:t, fait:f, reste:t-f}; }
 function moisAvecPartage(){ var P=D.partage, m={}; if(!P||!P.lignes) return []; P.lignes.forEach(function(x){ if(/^\d{4}-\d{2}$/.test(x.mois)) m[x.mois]=1; }); return Object.keys(m).sort(); }
 function cocherLigne(id){
@@ -684,7 +700,12 @@ RENDUS.partage = function(){
     if(!lm.length) c+='<div class="vide">Rien de prévu ce mois-là.</div>';
     lm.forEach(function(x){ var e=etatPartage(x), detail=x.compte;
       if(e.auto) detail+=' · vu sur le CIC le '+dateFr(e.vu.d)+' ('+eur2(e.vu.cre)+')';
-      else if(e.fait) detail+=' · fait'+(x.faitLe?' le '+dateFr(x.faitLe):'')+(x.par?' par '+esc(x.par):'');
+      else if(e.fait){ detail+=' · fait'+(x.faitLe?' le '+dateFr(x.faitLe):'')+(x.par?' par '+esc(x.par):'');
+        var cb=controleBanque(x);
+        if(cb&&cb.ok) detail+=' · <span class="ctl-ok">✓ vu au relevé CIC le '+dateFr(cb.vu.d)+'</span>';
+        else if(cb&&cb.attente) detail+=' · <span class="ctl-att">en attente du prochain relevé CIC</span>';
+        else if(cb&&cb.absent) detail+=' · <span class="ctl-ko">⚠ pas trouvé au relevé CIC</span>';
+        else if(cb&&cb.nonSuivi) detail+=' · <span class="ctl-nc">CMB pas encore relevé</span>'; }
       else if(e.suspendu) detail+=' · suspendu';
       var manque=!e.fait&&!e.suspendu, retard=manque&&x.mois<P.mois;
       if(manque) detail='<span class="'+(retard?'retard':'manque')+'">'+(retard?'en retard, pas encore versé':'pas encore versé')+'</span> · '+detail;
@@ -756,7 +777,11 @@ RENDUS.accueil = function(){
   var habDep=habitude('deb'), habRev=habitude('cre');
   var moisDep=mPrec.length?somme(mPrec,function(k){return D.parMois[k].dep;})/mPrec.length:0;
   // Argent sur le compte aujourd'hui : solde CIC + mouvements connus après sa date
-  var sc=D.soldeCompte, surCompte=sc?sc.montant+somme(D.ops.filter(function(o){return o.d>sc.date;}),function(o){return o.cre-o.deb;}):null;
+  var sc=D.soldeCompte, surBanque=sc?sc.montant+somme(D.ops.filter(function(o){return o.d>sc.date;}),function(o){return o.cre-o.deb;}):null;
+  // + les versements CIC cochés sur le site depuis le dernier relevé (déclarés, pas encore vus à la banque)
+  var decl=declaresCIC(), totDecl=somme(decl,function(x){return x.montant;}), surCompte=surBanque==null?null:surBanque+totDecl;
+  var declP=decl.filter(function(x){return x.faitLe>=debP;}), totDeclP=somme(declP,function(x){return x.montant;}); pRev+=totDeclP;
+  var listeDecl=decl.map(function(x){return esc(x.qui)+' '+eur(x.montant)+' le '+dateFr(x.faitLe);}).join(', ');
   var rD=habDep?pDep/habDep:(pDep>0?2:1), rR=habRev?pRev/habRev:1;
   var moisRev=mPrec.length?somme(mPrec,function(k){return D.parMois[k].rev;})/mPrec.length:0;
   var nCompte=surCompte==null?0.5:(moisDep?surCompte/moisDep:1), nDep=1-(rD-1)/0.4, nRev=(rR-0.6)/0.4, nInc=(0.9-partInc)/0.4;
@@ -766,11 +791,11 @@ RENDUS.accueil = function(){
   h+='<div class="entete-graphe" style="margin:-6px 0 12px"><span style="color:var(--doux);font-size:14px">Compteurs calculés sur <b>'+P.long+'</b> · du '+dateFr(debP)+' au '+dateFr(finP)+'</span><div class="onglets" id="periodeAcc">'+Object.keys(PERIODES).map(function(k){return '<button data-p="'+k+'" class="'+(k===periodeAccueil()?'actif':'')+'">'+PERIODES[k].court+'</button>';}).join('')+'</div></div>';
   function carte(id, aller_, titre, bref, aide){ return '<div class="carte compteur clic" onclick="'+aller_+'"><div id="'+id+'"></div><div class="titre">'+titre+'</div><div class="bref">'+bref+'</div><div class="aide" onclick="event.stopPropagation()">'+aide+'</div></div>'; }
   h+='<div class="grille g4">'+
-    carte('j1',"aller('evolution',undefined,{zone:'zoneCompte'})",'Sur le compte', sc?'au '+dateFr(sc.date>finP?sc.date:finP):'solde inconnu',
-      'L\'argent disponible sur le compte joint aujourd\'hui : <b>'+(surCompte==null?'—':eurSigne(Math.round(surCompte)))+'</b>'+(sc?' (solde donné par le CIC au '+dateFr(sc.date)+', plus les opérations connues depuis).':'.')+'<br>Soit <b>'+(moisDep?(surCompte/moisDep).toFixed(1).replace('.',','):'—')+' mois</b> de dépenses habituelles ('+eur(moisDep)+' par mois).<br><span style="color:var(--doux)">Vert : au moins un mois de dépenses d\'avance. Orange : environ un demi-mois. Rouge : moins, ou à découvert.</span>')+
+    carte('j1',"aller('evolution',undefined,{zone:'zoneCompte'})",'Sur le compte', !sc?'solde inconnu':(totDecl?'dont '+eur(totDecl)+' déclarés, pas encore au relevé':'au '+dateFr(sc.date>finP?sc.date:finP)),
+      'L\'argent disponible sur le compte joint aujourd\'hui : <b>'+(surCompte==null?'—':eurSigne(Math.round(surCompte)))+'</b>'+(sc?' (solde donné par le CIC au '+dateFr(sc.date)+', plus les opérations connues depuis'+(totDecl?', plus les versements cochés « fait » sur le site depuis le dernier relevé : '+listeDecl+'. Au relevé seul : '+eurSigne(Math.round(surBanque))+'. Au prochain export CIC, chaque versement est contrôlé dans « Qui paie quoi ».':'.')+')':'.')+'<br>Soit <b>'+(moisDep?(surCompte/moisDep).toFixed(1).replace('.',','):'—')+' mois</b> de dépenses habituelles ('+eur(moisDep)+' par mois).<br><span style="color:var(--doux)">Vert : au moins un mois de dépenses d\'avance. Orange : environ un demi-mois. Rouge : moins, ou à découvert.</span>')+
     carte('j2',"aller('operations',{mois:'"+moisCourant+"'})",'Dépensé', 'd\'habitude '+eur(habDep)+' '+quand,
       '<b>'+eur(pDep)+'</b> dépensés '+(aMois?'du 1<sup>er</sup> au '+jourFin+' '+MOIS_LONG[+finP.slice(5,7)-1]:'sur '+P.long)+'.<br>D\'habitude, à ce stade : <b>'+eur(habDep)+'</b> (moyenne des 12 derniers mois)'+(aMois?', sur un mois entier : '+eur(moisDep)+'.':'.')+''+(aMois?'<br>Le prêt est prélevé le 6, ou le samedi d\'avant quand le 6 tombe un dimanche ou un lundi (le CIC ne prélève pas ces jours-là). '+(pretPasse?'Ce mois-ci il est parti le '+dateFr(opsPret[0].d)+' : il est donc compté aussi dans « d\'habitude », pour comparer ce qui est comparable.':'Il n\'est pas encore passé ce mois-ci : il n\'est donc pas compté dans « d\'habitude » non plus.'):'')+'<br><span style="color:var(--doux)">Jours comptés : tous les jours du calendrier, week-ends compris. Vert : comme d\'habitude ou moins. Rouge : nettement plus.</span>')+
-    carte('j3',"aller('operations',{periode:'12'})",'Rentré', 'd\'habitude '+eur(habRev)+' '+quand,
+    carte('j3',"aller('operations',{periode:'12'})",'Rentré', (totDeclP?'dont '+eur(totDeclP)+' déclarés · ':'')+'d\'habitude '+eur(habRev)+' '+quand,
       '<b>'+eur(pRev)+'</b> rentrés '+(aMois?'du 1<sup>er</sup> au '+jourFin:'sur '+P.long)+'.<br>D\'habitude, à ce stade : <b>'+eur(habRev)+'</b>.<br>Différence avec les dépenses sur la même période : <b>'+eurSigne(Math.round(pRev-pDep))+'</b>.<br><span style="color:var(--doux)">Si les salaires ne sont pas encore arrivés, c\'est normal d\'être en dessous en début de mois.</span>')+
     carte('j4',"aller('charges')",'Charges incompressibles', 'des dépenses, '+(aMois?'ce mois-ci':P.long),
       '<b>'+Math.round(partInc*100)+' %</b> des dépenses '+(aMois?'de ce mois-ci':'sur '+P.long)+' sont des charges qu\'on ne peut pas réduire (prêt, assurances, énergie…) : '+eur(pInc)+' sur '+eur(pDep)+'.<br><span style="color:var(--doux)">Plus c\'est bas, plus on a de marge. En début de mois ce chiffre est souvent haut, car le prêt part dans les premiers jours.</span>')+
